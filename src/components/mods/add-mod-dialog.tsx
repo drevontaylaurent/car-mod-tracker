@@ -66,6 +66,30 @@ export function AddModDialog({
     setStep("entry");
   }
 
+  function startScreenshotDrafts(
+    screenshotDrafts: UnifiedModDraft[],
+    warnings: string[],
+  ) {
+    if (screenshotDrafts.length === 0) {
+      setError(
+        "No modification drafts could be created from these screenshots.",
+      );
+
+      return;
+    }
+
+    setDrafts(screenshotDrafts.slice(0, 10));
+    setActiveIndex(0);
+
+    setError(
+      warnings.length > 0
+        ? warnings.join(" ")
+        : null,
+    );
+
+    setStep("entry");
+  }
+
   function updateActiveDraft(
     nextDraft: UnifiedModDraft,
   ) {
@@ -76,8 +100,6 @@ export function AddModDialog({
           : draft,
       ),
     );
-
-    setError(null);
   }
 
   function goPrevious() {
@@ -111,7 +133,8 @@ export function AddModDialog({
   function removeDraft(index: number) {
     setDrafts((current) =>
       current.filter(
-        (_, draftIndex) => draftIndex !== index,
+        (_, draftIndex) =>
+          draftIndex !== index,
       ),
     );
 
@@ -218,23 +241,50 @@ export function AddModDialog({
         </header>
 
         {step === "start" && (
-          <UnifiedAddStart
-            quantity={quantity}
-            onQuantityChange={setQuantity}
-            onStart={startQuickAdd}
-          />
+          <>
+            {error && (
+              <p
+                role="alert"
+                className="state-message"
+                data-tone="error"
+              >
+                {error}
+              </p>
+            )}
+
+            <UnifiedAddStart
+              quantity={quantity}
+              onQuantityChange={setQuantity}
+              onStart={startQuickAdd}
+              onScreenshotDrafts={
+                startScreenshotDrafts
+              }
+            />
+          </>
         )}
 
         {step === "entry" &&
           drafts[activeIndex] && (
-            <UnifiedAddEntry
-              draft={drafts[activeIndex]}
-              index={activeIndex}
-              total={drafts.length}
-              onChange={updateActiveDraft}
-              onPrevious={goPrevious}
-              onNext={goNext}
-            />
+            <>
+              {error && (
+                <div className="unified-add__extraction-warning">
+                  <p className="technical-label text-accent">
+                    Screenshot Review
+                  </p>
+
+                  <p>{error}</p>
+                </div>
+              )}
+
+              <UnifiedAddEntry
+                draft={drafts[activeIndex]}
+                index={activeIndex}
+                total={drafts.length}
+                onChange={updateActiveDraft}
+                onPrevious={goPrevious}
+                onNext={goNext}
+              />
+            </>
           )}
 
         {step === "review" && (

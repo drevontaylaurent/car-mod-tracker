@@ -2034,6 +2034,114 @@
   }
 }
 
+/* Screenshot Import */
+
+.screenshot-import {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.screenshot-import__files {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.screenshot-import__files span {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screenshot-import__scan {
+  width: 100%;
+  min-height: 3rem;
+}
+
+.screenshot-import__progress {
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+}
+
+.screenshot-import__results {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.screenshot-import__results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.screenshot-import__results-heading > span {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+}
+
+.screenshot-import__result {
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.7rem;
+  background: var(--surface-primary);
+  padding: 0.7rem;
+}
+
+.screenshot-import__result > strong {
+  display: block;
+  overflow: hidden;
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screenshot-import__result pre {
+  max-height: 10rem;
+  overflow: auto;
+  margin-top: 0.55rem;
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.6rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.unified-add__extraction-warning {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--status-warning) 42%,
+      transparent
+    );
+  border-radius: 0.75rem;
+  background: color-mix(
+    in srgb,
+    var(--status-warning) 6%,
+    transparent
+  );
+  padding: 0.75rem;
+}
+
+.unified-add__extraction-warning > p:last-child {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
   .build-add-form {
     min-width: 0;
     border: 1px solid var(--border-subtle);

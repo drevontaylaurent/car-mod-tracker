@@ -1,9 +1,23 @@
 "use client";
 
+import { UnifiedAddScreenshotImport } from "@/components/mods/unified-add-screenshot-import";
+import { parseScreenshotMods } from "@/lib/screenshot-mod-parser";
+import type { UnifiedModDraft } from "@/types/unified-add";
+
 interface UnifiedAddStartProps {
   quantity: number;
   onQuantityChange: (quantity: number) => void;
   onStart: () => void;
+  onScreenshotDrafts: (
+    drafts: UnifiedModDraft[],
+    warnings: string[],
+  ) => void;
+}
+
+interface ScreenshotResult {
+  id: string;
+  fileName: string;
+  text: string;
 }
 
 const QUICK_COUNTS = [1, 3, 5, 10] as const;
@@ -12,9 +26,28 @@ export function UnifiedAddStart({
   quantity,
   onQuantityChange,
   onStart,
+  onScreenshotDrafts,
 }: UnifiedAddStartProps) {
   function setQuantity(next: number) {
     onQuantityChange(Math.max(1, Math.min(10, next)));
+  }
+
+  function handleExtracted(results: ScreenshotResult[]) {
+    const parsedResults = parseScreenshotMods(results);
+
+    const drafts = parsedResults.map(
+      (result) => result.draft,
+    );
+
+    const warnings = parsedResults.flatMap(
+      (result) =>
+        result.warnings.map(
+          (warning) =>
+            `${result.sourceFileName}: ${warning}`,
+        ),
+    );
+
+    onScreenshotDrafts(drafts, warnings);
   }
 
   return (
@@ -37,7 +70,9 @@ export function UnifiedAddStart({
             type="button"
             aria-label="Decrease number of mods"
             disabled={quantity <= 1}
-            onClick={() => setQuantity(quantity - 1)}
+            onClick={() =>
+              setQuantity(quantity - 1)
+            }
           >
             −
           </button>
@@ -47,14 +82,19 @@ export function UnifiedAddStart({
             aria-live="polite"
           >
             <strong>{quantity}</strong>
-            <span>{quantity === 1 ? "MOD" : "MODS"}</span>
+
+            <span>
+              {quantity === 1 ? "MOD" : "MODS"}
+            </span>
           </output>
 
           <button
             type="button"
             aria-label="Increase number of mods"
             disabled={quantity >= 10}
-            onClick={() => setQuantity(quantity + 1)}
+            onClick={() =>
+              setQuantity(quantity + 1)
+            }
           >
             +
           </button>
@@ -77,37 +117,6 @@ export function UnifiedAddStart({
         </div>
       </section>
 
-      <div className="unified-add__divider">
-        <span />
-        <strong>OR IMPORT SCREENSHOTS</strong>
-        <span />
-      </div>
-
-      <section className="unified-add__import">
-        <button
-          type="button"
-          className="unified-add__upload"
-          disabled
-          aria-label="Screenshot import coming next"
-        >
-          <span
-            className="unified-add__upload-icon"
-            aria-hidden="true"
-          >
-            ▧
-          </span>
-
-          <span>
-            <strong>Upload Screenshots</strong>
-            <small>Receipts, orders, or product pages</small>
-          </span>
-        </button>
-
-        <div className="unified-add__coming-soon">
-          Screenshot extraction coming next
-        </div>
-      </section>
-
       <button
         type="button"
         className="button-primary unified-add__start"
@@ -115,6 +124,22 @@ export function UnifiedAddStart({
       >
         Start Quick Add →
       </button>
+
+      <div className="unified-add__divider">
+        <span />
+        <strong>OR IMPORT SCREENSHOTS</strong>
+        <span />
+      </div>
+
+      <section className="unified-add__import">
+        <UnifiedAddScreenshotImport
+          onExtracted={handleExtracted}
+        />
+
+        <p className="unified-add__helper">
+          Extracted information will open as editable drafts before anything is added to the build.
+        </p>
+      </section>
     </div>
   );
 }
