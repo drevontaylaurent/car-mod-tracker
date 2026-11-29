@@ -8,6 +8,7 @@ interface DiagnosticInsertInput {
   userId: string;
   code: string;
   severity: DiagnosticSeverity;
+  description?: string | null;
 }
 
 export function buildDiagnosticInsert({
@@ -15,12 +16,13 @@ export function buildDiagnosticInsert({
   userId,
   code,
   severity,
+  description,
 }: DiagnosticInsertInput): VehicleDiagnosticInsert & Record<string, unknown> {
   return {
     vehicle_id: vehicleId,
     user_id: userId,
     code,
-    description: null,
+    description: description ?? null,
     severity,
     status: "active",
     notes: null,

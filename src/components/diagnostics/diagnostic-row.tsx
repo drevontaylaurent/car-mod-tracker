@@ -10,42 +10,52 @@ export function DiagnosticRow({
   vehicleId,
   diagnostic,
 }: DiagnosticRowProps) {
-  const severityLabel =
-    diagnostic.severity[0].toUpperCase() + diagnostic.severity.slice(1);
-  const statusLabel =
-    diagnostic.status === "resolved"
-      ? "Fixed"
-      : diagnostic.status[0].toUpperCase() + diagnostic.status.slice(1);
+  const isResolved = diagnostic.status === "resolved";
+  const statusLabel = isResolved ? "Fixed" : "Active";
 
   return (
-    <li className="open-build__diagnostic-row">
+    <li
+      className="open-build__diagnostic-row"
+      data-status={diagnostic.status}
+      data-severity={diagnostic.severity}
+    >
       <div className="open-build__diagnostic-main">
-        <strong
-          className="open-build__diagnostic-code"
-          data-severity={diagnostic.severity}
-          data-status={diagnostic.status}
-        >
-          {diagnostic.code}
-        </strong>
-        <span className="open-build__diagnostic-notes">
-          {diagnostic.notes ? `${statusLabel} · ${diagnostic.notes}` : statusLabel}
-        </span>
-        <span
-          className="open-build__diagnostic-severity"
-          data-severity={diagnostic.severity}
-          data-status={diagnostic.status}
-        >
-          {diagnostic.status === "resolved" ? "Fixed" : severityLabel}
-        </span>
-        <DiagnosticRowControls vehicleId={vehicleId} diagnostic={diagnostic} />
+        <div className="open-build__diagnostic-identity">
+          <div className="open-build__diagnostic-code-line">
+            <strong
+              className="open-build__diagnostic-code"
+              data-severity={diagnostic.severity}
+              data-status={diagnostic.status}
+            >
+              {diagnostic.code}
+            </strong>
+
+            <span className="open-build__diagnostic-status-text">
+              {statusLabel}
+            </span>
+          </div>
+
+            {(diagnostic.description || diagnostic.notes) && (
+              <span className="open-build__diagnostic-notes">
+                {diagnostic.description || diagnostic.notes}
+              </span>
+            )}
+
+        </div>
+
+        <DiagnosticRowControls
+          vehicleId={vehicleId}
+          diagnostic={diagnostic}
+        />
       </div>
-      {diagnostic.status === "resolved" && diagnostic.resolved_at && (
-        <p className="open-build__diagnostic-resolved">
-          Marked fixed ·{" "}
-          <time dateTime={diagnostic.resolved_at}>
-            {diagnostic.resolved_at.slice(0, 10)}
-          </time>
-        </p>
+
+      {isResolved && diagnostic.resolved_at && (
+        <time
+          className="open-build__diagnostic-fixed-date"
+          dateTime={diagnostic.resolved_at}
+        >
+          {diagnostic.resolved_at.slice(0, 10)}
+        </time>
       )}
     </li>
   );

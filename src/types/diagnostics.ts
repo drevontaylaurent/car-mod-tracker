@@ -43,7 +43,7 @@ export interface VehicleDiagnosticInsert {
 export type VehicleDiagnosticUpdate = Partial<
   Pick<
     VehicleDiagnostic,
-    "code" | "status" | "severity" | "notes" | "updated_at" | "resolved_at"
+    "code" | "status" | "severity" | "description" | "notes" | "updated_at" | "resolved_at"
   >
 >;
 
@@ -51,6 +51,7 @@ export interface CreateDiagnosticInput {
   vehicleId: string;
   code: string;
   severity: DiagnosticSeverity;
+  description?: string | null;
 }
 
 export interface UpdateDiagnosticInput {
@@ -59,6 +60,7 @@ export interface UpdateDiagnosticInput {
   code?: string;
   status?: DiagnosticStatus;
   severity?: DiagnosticSeverity;
+  description?: string | null;
   notes?: string | null;
 }
 

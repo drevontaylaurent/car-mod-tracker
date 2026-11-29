@@ -67,6 +67,17 @@ export function CreateDiagnosticForm({ vehicleId }: CreateDiagnosticFormProps) {
           ))}
         </select>
       </label>
+
+      <label className="open-build__diagnostic-field open-build__diagnostic-description-field">
+        <span className="sr-only">Description</span>
+        <input
+          name="description"
+          type="text"
+          maxLength={500}
+          placeholder="Description (optional)"
+        />
+      </label>
+
       <button type="submit" className="button-primary" disabled={isPending}>
         {isPending ? "ADDING..." : "Add"}
       </button>

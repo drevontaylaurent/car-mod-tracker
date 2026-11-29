@@ -32,17 +32,24 @@ export function DiagnosticEditForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     const formData = new FormData(event.currentTarget);
+
     const code = formData.get("code");
+    const description = formData.get("description");
     const notes = formData.get("notes");
+
     const severity = DIAGNOSTIC_SEVERITIES.find(
       (option) => option === formData.get("severity"),
     );
+
     const status = DIAGNOSTIC_STATUSES.find(
       (option) => option === formData.get("status"),
     );
+
     if (
       typeof code !== "string" ||
+      typeof description !== "string" ||
       typeof notes !== "string" ||
       !severity ||
       !status
@@ -53,20 +60,25 @@ export function DiagnosticEditForm({
 
     setErrorMessage(null);
     setIsSaving(true);
+
     try {
       const input: UpdateDiagnosticInput = {
         vehicleId,
         diagnosticId: diagnostic.id,
         code: code.trim().toUpperCase(),
         severity,
+        description,
         notes,
         ...(status !== diagnostic.status ? { status } : {}),
       };
+
       const result = await updateVehicleDiagnostic(input);
+
       if (!result.success) {
         setErrorMessage(result.error);
         return;
       }
+
       router.refresh();
       onClose();
     } catch (error) {
@@ -78,8 +90,15 @@ export function DiagnosticEditForm({
   }
 
   return (
-    <SheetDialog eyebrow="OBD-II" title="Edit Diagnostic" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="add-mod__form edit-sheet__form">
+    <SheetDialog
+      eyebrow="OBD-II"
+      title="Edit Diagnostic"
+      onClose={onClose}
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="add-mod__form edit-sheet__form"
+      >
         <label className="field-label add-mod__label add-mod__wide">
           Diagnostic code *
           <input
@@ -92,6 +111,18 @@ export function DiagnosticEditForm({
             className="field-control mt-2"
           />
         </label>
+
+        <label className="field-label add-mod__label add-mod__wide">
+          Description (optional)
+          <textarea
+            name="description"
+            defaultValue={diagnostic.description ?? ""}
+            maxLength={500}
+            rows={3}
+            className="field-control mt-2"
+          />
+        </label>
+
         <label className="field-label add-mod__label">
           Severity
           <select
@@ -106,6 +137,7 @@ export function DiagnosticEditForm({
             ))}
           </select>
         </label>
+
         <label className="field-label add-mod__label">
           Status
           <select
@@ -120,6 +152,7 @@ export function DiagnosticEditForm({
             ))}
           </select>
         </label>
+
         <label className="field-label add-mod__label add-mod__wide">
           Notes (optional)
           <textarea
@@ -130,11 +163,17 @@ export function DiagnosticEditForm({
             className="field-control mt-2"
           />
         </label>
+
         {errorMessage && (
-          <p role="alert" className="state-message add-mod__wide" data-tone="error">
+          <p
+            role="alert"
+            className="state-message add-mod__wide"
+            data-tone="error"
+          >
             {errorMessage}
           </p>
         )}
+
         <div className="add-mod__actions add-mod__wide">
           <button
             type="button"
@@ -144,7 +183,12 @@ export function DiagnosticEditForm({
           >
             Cancel
           </button>
-          <button type="submit" disabled={isSaving} className="button-primary">
+
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="button-primary"
+          >
             {isSaving ? "Saving..." : "Save Changes"}
           </button>
         </div>

@@ -167,13 +167,36 @@ function parseCreateInput(formData: FormData): ActionResult<CreateDiagnosticInpu
     return { success: false, error: "Choose a valid severity." };
   }
 
+const rawDescription = formData.get("description");
+
+if (
+  rawDescription !== null &&
+  rawDescription !== "" &&
+  typeof rawDescription !== "string"
+) {
+  return { success: false, error: "Enter a valid description." };
+}
+
+const description =
+  typeof rawDescription === "string"
+    ? rawDescription.trim()
+    : "";
+
+if (description.length > 500) {
+  return {
+    success: false,
+    error: "Description must be 500 characters or fewer.",
+  };
+}
+
   return {
     success: true,
-    data: {
-      vehicleId: vehicleId.trim(),
-      code,
-      severity: rawSeverity,
-    },
+   data: {
+  vehicleId: vehicleId.trim(),
+  code,
+  severity: rawSeverity,
+  description: description || null,
+},
   };
 }
 
@@ -218,6 +241,27 @@ function parseUpdateInput(value: unknown): ActionResult<UpdateDiagnosticInput> {
     input.severity = value.severity;
     hasUpdate = true;
   }
+
+if (value.description !== undefined) {
+  if (value.description !== null && typeof value.description !== "string") {
+    return { success: false, error: "Enter a valid description." };
+  }
+
+  const description =
+    typeof value.description === "string"
+      ? value.description.trim()
+      : null;
+
+  if (description !== null && description.length > 500) {
+    return {
+      success: false,
+      error: "Description must be 500 characters or fewer.",
+    };
+  }
+
+  input.description = description || null;
+  hasUpdate = true;
+}
 
   if (value.notes !== undefined) {
     if (value.notes !== null && typeof value.notes !== "string") {
@@ -353,7 +397,9 @@ export async function createVehicleDiagnostic(
       userId: auth.data.userId,
       code: parsed.data.code,
       severity: parsed.data.severity,
+      description: parsed.data.description,
     });
+
     if (process.env.NODE_ENV === "development") {
       console.info("Vehicle diagnostic insert payload.", {
         vehicleId: insert.vehicle_id,
@@ -439,6 +485,10 @@ async function updateDiagnostic(
     if (parsed.data.severity !== undefined) {
       changes.severity = parsed.data.severity;
     }
+    if (parsed.data.description !== undefined) {
+      changes.description = parsed.data.description;
+    }
+
     if (parsed.data.notes !== undefined) {
       changes.notes = parsed.data.notes;
     }
