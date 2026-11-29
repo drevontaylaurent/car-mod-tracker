@@ -3,6 +3,7 @@
 interface UnifiedAddStartProps {
   quantity: number;
   onQuantityChange: (quantity: number) => void;
+  onStart: () => void;
 }
 
 const QUICK_COUNTS = [1, 3, 5, 10] as const;
@@ -10,6 +11,7 @@ const QUICK_COUNTS = [1, 3, 5, 10] as const;
 export function UnifiedAddStart({
   quantity,
   onQuantityChange,
+  onStart,
 }: UnifiedAddStartProps) {
   function setQuantity(next: number) {
     onQuantityChange(Math.max(1, Math.min(10, next)));
@@ -18,14 +20,16 @@ export function UnifiedAddStart({
   return (
     <div className="unified-add">
       <section className="unified-add__quick-card">
-        <p className="technical-label text-accent">Quick Add</p>
+        <p className="technical-label text-accent">
+          Quick Add
+        </p>
 
         <h3 className="unified-add__question">
           How many mods are you adding?
         </h3>
 
         <p className="unified-add__helper">
-          Set the count for one-by-one mod cards, or import screenshots below.
+          Set the count, then enter each modification one at a time.
         </p>
 
         <div className="unified-add__quantity">
@@ -86,7 +90,10 @@ export function UnifiedAddStart({
           disabled
           aria-label="Screenshot import coming next"
         >
-          <span className="unified-add__upload-icon" aria-hidden="true">
+          <span
+            className="unified-add__upload-icon"
+            aria-hidden="true"
+          >
             ▧
           </span>
 
@@ -104,14 +111,10 @@ export function UnifiedAddStart({
       <button
         type="button"
         className="button-primary unified-add__start"
-        disabled
+        onClick={onStart}
       >
         Start Quick Add →
       </button>
-
-      <p className="unified-add__next-note">
-        Step 2 will connect this quantity to the mod-entry cards.
-      </p>
     </div>
   );
 }
