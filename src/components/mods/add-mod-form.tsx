@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { createMod } from "@/actions/mods";
 import { MOD_CATEGORY_GROUPS } from "@/lib/mod-categories";
 import { PURCHASE_URL_MAX_LENGTH } from "@/lib/purchase-url";
-import { MOD_STATUSES } from "@/types/database";
+import { categoryForPartName } from "@/lib/part-catalog";
+import { MOD_STATUSES, type SelectableModCategory } from "@/types/database";
 
 interface AddModFormProps {
   vehicleId: string;
@@ -14,6 +15,8 @@ interface AddModFormProps {
 
 export function AddModForm({ vehicleId, onCancel, onSuccess }: AddModFormProps) {
   const [state, formAction, isPending] = useActionState(createMod, undefined);
+  const [category, setCategory] = useState<SelectableModCategory>("Maintenance Parts");
+  const [categoryOverridden, setCategoryOverridden] = useState(false);
 
   useEffect(() => {
     if (state?.success) {
@@ -30,6 +33,10 @@ export function AddModForm({ vehicleId, onCancel, onSuccess }: AddModFormProps) 
           required
           maxLength={150}
           name="part_name"
+          onChange={(event) => {
+            const name = event.target.value;
+            setCategory((current) => categoryForPartName(name, current, categoryOverridden));
+          }}
           className="field-control mt-2"
           placeholder="e.g., Cold Air Intake System"
         />
@@ -58,7 +65,18 @@ export function AddModForm({ vehicleId, onCancel, onSuccess }: AddModFormProps) 
       </label>
       <label className="field-label add-mod__label">
         System
-        <select name="category" defaultValue="Power Mods" className="field-control mt-2">
+        <select
+          name="category"
+          value={category}
+          onChange={(event) => {
+            const selected = MOD_CATEGORY_GROUPS.find((group) => group.selectValue === event.target.value);
+            if (selected) {
+              setCategory(selected.selectValue);
+              setCategoryOverridden(true);
+            }
+          }}
+          className="field-control mt-2"
+        >
           {MOD_CATEGORY_GROUPS.map((group) => (
             <option key={group.id} value={group.selectValue}>
               {group.label}

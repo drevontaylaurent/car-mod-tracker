@@ -1407,6 +1407,138 @@
     gap: 0.75rem;
   }
 
+  .quick-add__modes,
+  .quick-add__presets,
+  .quick-add__quantity,
+  .quick-add__row-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .quick-add__modes {
+    margin-top: 1rem;
+  }
+
+  .quick-add__modes button,
+  .quick-add__presets button,
+  .quick-add__quantity button,
+  .quick-add__row-actions button,
+  .quick-add__status {
+    min-height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-inset);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .quick-add__modes button {
+    flex: 1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+  }
+
+  .quick-add__modes button[aria-pressed="true"],
+  .quick-add__presets button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .quick-add {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    min-width: 0;
+  }
+
+  .quick-add h3 {
+    color: var(--foreground);
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+
+  .quick-add .add-mod__form {
+    margin-top: 0;
+  }
+
+  .quick-add__quantity {
+    align-items: center;
+  }
+
+  .quick-add__quantity button,
+  .quick-add__presets button {
+    min-width: 2.75rem;
+  }
+
+  .quick-add__quantity output {
+    min-width: 3rem;
+    text-align: center;
+    font-size: 1.5rem;
+  }
+
+  .quick-add__progress {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .quick-add__progress span {
+    height: 3px;
+    flex: 1;
+    background: var(--border-strong);
+  }
+
+  .quick-add__progress span[data-active="true"] {
+    background: var(--accent);
+  }
+
+  .quick-add__status {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  .quick-add__status[data-status="Installed"] { color: #bcff70; }
+  .quick-add__status[data-status="Ordered"] { color: #facc15; }
+
+  .quick-add__review {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .quick-add__row {
+    min-width: 0;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-inset);
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .quick-add__row h4 {
+    margin: 0.35rem 0;
+    color: var(--foreground);
+    font-weight: 650;
+  }
+
+  .quick-add__row p:not(.technical-label) {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  .quick-add__row-actions {
+    margin-top: 0.5rem;
+  }
+
+  .quick-add button:disabled,
+  .quick-add__modes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .quick-add button:focus-visible,
+  .quick-add__modes button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
   @media (min-width: 640px) {
     .add-mod__backdrop {
       align-items: center;

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/types/actions";
 import {
-  SELECTABLE_MOD_CATEGORIES,
   MOD_CATEGORIES,
   MOD_STATUSES,
   type Mod,
@@ -14,6 +13,9 @@ import {
 } from "@/types/database";
 import type { GarageModSummary } from "@/types/garage";
 import { normalizePurchaseUrl } from "@/lib/purchase-url";
+import { readCost, readEnum, readInstallDate, readNewMod, readText } from "@/lib/mod-input";
+import { MAX_QUICK_MODS, quickModFormData } from "@/lib/quick-mod";
+import type { QuickModResult } from "@/types/quick-mod";
 
 type ModFormState = ActionResult<Mod> | undefined;
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -91,92 +93,6 @@ async function getOwnedModVehicleId(
   }
 
   return { success: true, data: mod.vehicle_id };
-}
-
-function readText(
-  formData: FormData,
-  fieldName: string,
-  label: string,
-  maxLength: number,
-  required: true,
-): ActionResult<string>;
-function readText(
-  formData: FormData,
-  fieldName: string,
-  label: string,
-  maxLength: number,
-  required: false,
-): ActionResult<string | null>;
-function readText(
-  formData: FormData,
-  fieldName: string,
-  label: string,
-  maxLength: number,
-  required: boolean,
-): ActionResult<string | null> {
-  const value = formData.get(fieldName);
-  if (value === null && !required) {
-    return { success: true, data: null };
-  }
-
-  if (typeof value !== "string") {
-    return { success: false, error: `Enter a valid ${label.toLowerCase()}.` };
-  }
-
-  const normalized = value.trim();
-  if (required && normalized.length === 0) {
-    return { success: false, error: `${label} is required.` };
-  }
-  if (normalized.length > maxLength) {
-    return { success: false, error: `${label} must be ${maxLength} characters or fewer.` };
-  }
-
-  return { success: true, data: normalized || null };
-}
-
-function readEnum<T extends string>(
-  formData: FormData,
-  fieldName: string,
-  label: string,
-  values: readonly T[],
-): ActionResult<T> {
-  const value = formData.get(fieldName);
-  if (typeof value !== "string" || !values.some((candidate) => candidate === value)) {
-    return { success: false, error: `Choose a valid ${label.toLowerCase()}.` };
-  }
-
-  return { success: true, data: value as T };
-}
-
-function readCost(formData: FormData): ActionResult<number> {
-  const value = formData.get("cost");
-  if (typeof value !== "string" || !/^\d{1,10}(?:\.\d{1,2})?$/.test(value.trim())) {
-    return { success: false, error: "Enter a non-negative cost with up to two decimal places." };
-  }
-
-  const cost = Number(value);
-  if (!Number.isFinite(cost)) {
-    return { success: false, error: "Enter a valid cost." };
-  }
-
-  return { success: true, data: cost };
-}
-
-function readInstallDate(formData: FormData): ActionResult<string | null> {
-  const value = formData.get("install_date");
-  if (value === null || value === "") {
-    return { success: true, data: null };
-  }
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return { success: false, error: "Enter a valid install date." };
-  }
-
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
-    return { success: false, error: "Enter a valid install date." };
-  }
-
-  return { success: true, data: value };
 }
 
 function isUuid(value: string): boolean {
@@ -308,24 +224,8 @@ export async function createMod(
     return { success: false, error: "Select a valid vehicle." };
   }
 
-  const partName = readText(formData, "part_name", "Part name", 150, true);
-  const brand = readText(formData, "brand", "Brand", 100, false);
-  const category = readEnum(formData, "category", "Category", SELECTABLE_MOD_CATEGORIES);
-  const status = readEnum(formData, "status", "Status", MOD_STATUSES);
-  const cost = readCost(formData);
-  const installDate = readInstallDate(formData);
-  const notes = readText(formData, "notes", "Notes", 2000, false);
-  const rawPurchaseUrl = formData.get("purchase_url");
-  const purchaseUrl = normalizePurchaseUrl(rawPurchaseUrl);
-
-  if (!partName.success) return partName;
-  if (!brand.success) return brand;
-  if (!category.success) return category;
-  if (!status.success) return status;
-  if (!cost.success) return cost;
-  if (!installDate.success) return installDate;
-  if (!notes.success) return notes;
-  if (!purchaseUrl.success) return purchaseUrl;
+  const details = readNewMod(formData);
+  if (!details.success) return details;
 
   try {
     const auth = await getAuthContext();
@@ -348,14 +248,7 @@ export async function createMod(
       .insert({
         vehicle_id: vehicleId,
         user_id: auth.data.userId,
-        part_name: partName.data,
-        brand: brand.data,
-        category: category.data,
-        status: status.data,
-        cost: cost.data,
-        install_date: installDate.data,
-        notes: notes.data,
-        purchase_url: purchaseUrl.data,
+        ...details.data,
       } satisfies ModInsert)
       .select("*")
       .single();
@@ -371,6 +264,105 @@ export async function createMod(
   } catch (error) {
     console.error("Modification creation failed.", error);
     return { success: false, error: "Could not save this modification. Please try again." };
+  }
+}
+
+export async function createModsBatch(
+  vehicleIdValue: string,
+  drafts: unknown,
+): Promise<QuickModResult> {
+  if (typeof vehicleIdValue !== "string" || !isUuid(vehicleIdValue.trim())) {
+    return { success: false, error: "Select a valid vehicle." };
+  }
+  if (!Array.isArray(drafts) || drafts.length < 1 || drafts.length > MAX_QUICK_MODS) {
+    return { success: false, error: `Add between 1 and ${MAX_QUICK_MODS} modifications.` };
+  }
+
+  const ids = new Set<string>();
+  const validated: Array<{ id: string; details: Omit<ModInsert, "id" | "vehicle_id" | "user_id"> }> = [];
+  for (const [index, draft] of drafts.entries()) {
+    if (
+      !draft || typeof draft !== "object" || !("id" in draft) ||
+      typeof draft.id !== "string" || !isUuid(draft.id) || ids.has(draft.id)
+    ) {
+      return { success: false, index, error: "Invalid modification draft. Start a new draft." };
+    }
+    ids.add(draft.id);
+    const formData = quickModFormData(draft);
+    if (!formData) {
+      return { success: false, index, error: "Enter valid modification details." };
+    }
+    const details = readNewMod(formData);
+    if (!details.success) return { ...details, index };
+    validated.push({ id: draft.id, details: details.data });
+  }
+
+  try {
+    const auth = await getAuthContext();
+    if (!auth.success) return auth;
+    const vehicleId = vehicleIdValue.trim();
+    const ownership = await verifyVehicleOwnership(auth.data.supabase, vehicleId, auth.data.userId);
+    if (!ownership.success) return ownership;
+
+    const rows = validated.map(({ id, details }) => ({
+      ...details,
+      id,
+      vehicle_id: vehicleId,
+      user_id: auth.data.userId,
+    } satisfies ModInsert));
+    const { error } = await auth.data.supabase.from("mods").insert(rows);
+
+    if (error) {
+      if (error.code !== "23505") {
+        console.error("Could not save modification batch.", { code: error.code });
+        if (/^[0-9A-Z]{5}$/.test(error.code)) {
+          return { success: false, error: "Could not save the modifications. Review the details and try again." };
+        }
+        return { success: false, uncertain: true, error: "The save result could not be confirmed. Retry this batch or check Mod Inventory before starting over." };
+      }
+
+      const { data: existing, error: lookupError } = await auth.data.supabase
+        .from("mods")
+        .select("*")
+        .eq("vehicle_id", vehicleId)
+        .eq("user_id", auth.data.userId)
+        .in("id", Array.from(ids));
+
+      if (lookupError) {
+        console.error("Could not verify modification batch retry.", { code: lookupError.code });
+        return { success: false, uncertain: true, error: "Could not verify this batch. Please retry or check Mod Inventory before starting over." };
+      }
+      const matches = existing.length === rows.length && rows.every((row) => {
+        const saved = existing.find((mod) => mod.id === row.id);
+        return saved &&
+          saved.part_name === row.part_name &&
+          saved.brand === row.brand &&
+          saved.category === row.category &&
+          saved.status === row.status &&
+          saved.cost === row.cost &&
+          saved.install_date === row.install_date &&
+          saved.notes === row.notes &&
+          saved.purchase_url === row.purchase_url;
+      });
+      if (!matches) {
+        return {
+          success: false,
+          uncertain: true,
+          error: "This batch may have already been saved or changed. Check Mod Inventory before trying again.",
+        };
+      }
+    }
+
+    revalidatePath("/garage");
+    revalidatePath(`/garage/${vehicleId}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Modification batch creation failed.", error);
+    return {
+      success: false,
+      uncertain: true,
+      error: "The save result could not be confirmed. Retry this batch or check Mod Inventory before starting over.",
+    };
   }
 }
 

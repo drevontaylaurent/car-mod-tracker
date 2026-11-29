@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { AddModForm } from "@/components/mods/add-mod-form";
+import { QuickAdd } from "@/components/mods/quick-add";
 
 interface AddModDialogProps {
   vehicleId: string;
@@ -8,6 +10,8 @@ interface AddModDialogProps {
 }
 
 export function AddModDialog({ vehicleId, onClose }: AddModDialogProps) {
+  const [mode, setMode] = useState<"manual" | "quick">("manual");
+  const [busy, setBusy] = useState(false);
   return (
     <div className="add-mod__backdrop">
       <section
@@ -27,13 +31,27 @@ export function AddModDialog({ vehicleId, onClose }: AddModDialogProps) {
           <button
             type="button"
             onClick={onClose}
+            disabled={busy}
             aria-label="Close Add Modification form"
             className="add-mod__close"
           >
             <span aria-hidden="true">×</span>
           </button>
         </header>
-        <AddModForm vehicleId={vehicleId} onCancel={onClose} onSuccess={onClose} />
+        <div className="quick-add__modes" aria-label="Add modification mode">
+          <button type="button" aria-pressed={mode === "manual"} disabled={busy} onClick={() => setMode("manual")}>
+            Manual Add
+          </button>
+          <button type="button" aria-pressed={mode === "quick"} disabled={busy} onClick={() => setMode("quick")}>
+            Smart Quick Add
+          </button>
+        </div>
+        <div hidden={mode !== "manual"}>
+          <AddModForm vehicleId={vehicleId} onCancel={onClose} onSuccess={onClose} />
+        </div>
+        <div hidden={mode !== "quick"}>
+          <QuickAdd vehicleId={vehicleId} onSuccess={onClose} onBusyChange={setBusy} />
+        </div>
       </section>
     </div>
   );
