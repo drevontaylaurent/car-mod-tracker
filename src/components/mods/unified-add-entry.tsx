@@ -262,17 +262,11 @@ export function UnifiedAddEntry({
           type="button"
           className="button-primary"
           onClick={onNext}
-          disabled={isLast}
         >
           {isLast ? "Review Mods →" : "Next →"}
         </button>
       </div>
 
-      {isLast && (
-        <p className="unified-entry__review-note">
-          Review screen is Step 3 and will be connected next.
-        </p>
-      )}
     </div>
   );
 }

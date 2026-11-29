@@ -606,3 +606,233 @@ export async function deleteMod(modId: string): Promise<ActionResult<null>> {
     return { success: false, error: "Could not delete this modification. Please try again." };
   }
 }
+
+export async function createModsBatch(
+  vehicleIdValue: string,
+  drafts: unknown,
+): Promise<
+  | { success: true }
+  | { success: false; error: string; index?: number }
+> {
+  if (
+    typeof vehicleIdValue !== "string" ||
+    !isUuid(vehicleIdValue.trim())
+  ) {
+    return {
+      success: false,
+      error: "Select a valid vehicle.",
+    };
+  }
+
+  if (
+    !Array.isArray(drafts) ||
+    drafts.length < 1 ||
+    drafts.length > 10
+  ) {
+    return {
+      success: false,
+      error: "Add between 1 and 10 modifications.",
+    };
+  }
+
+  const validated: Array<
+    Omit<ModInsert, "id" | "vehicle_id" | "user_id">
+  > = [];
+
+  for (const [index, draft] of drafts.entries()) {
+    if (
+      !draft ||
+      typeof draft !== "object" ||
+      Array.isArray(draft)
+    ) {
+      return {
+        success: false,
+        index,
+        error: "Enter valid modification details.",
+      };
+    }
+
+    const record = draft as Record<string, unknown>;
+    const formData = new FormData();
+
+    const fields = [
+      ["part_name", record.partName],
+      ["brand", record.brand],
+      ["category", record.system],
+      ["status", record.status],
+      ["cost", record.price],
+      ["purchase_url", record.purchaseUrl],
+      ["install_date", record.installDate],
+      ["notes", record.notes],
+    ] as const;
+
+    for (const [field, value] of fields) {
+      if (typeof value !== "string") {
+        return {
+          success: false,
+          index,
+          error: "Enter valid modification details.",
+        };
+      }
+
+      formData.set(field, value);
+    }
+
+    const partName = readText(
+      formData,
+      "part_name",
+      "Part name",
+      150,
+      true,
+    );
+
+    const brand = readText(
+      formData,
+      "brand",
+      "Brand",
+      100,
+      false,
+    );
+
+    const category = readEnum(
+      formData,
+      "category",
+      "Category",
+      SELECTABLE_MOD_CATEGORIES,
+    );
+
+    const status = readEnum(
+      formData,
+      "status",
+      "Status",
+      MOD_STATUSES,
+    );
+
+    const cost = readCost(formData);
+    const installDate = readInstallDate(formData);
+
+    const notes = readText(
+      formData,
+      "notes",
+      "Notes",
+      2000,
+      false,
+    );
+
+    const purchaseUrl = normalizePurchaseUrl(
+      formData.get("purchase_url"),
+    );
+
+    if (!partName.success) {
+      return { ...partName, index };
+    }
+
+    if (!brand.success) {
+      return { ...brand, index };
+    }
+
+    if (!category.success) {
+      return { ...category, index };
+    }
+
+    if (!status.success) {
+      return { ...status, index };
+    }
+
+    if (!cost.success) {
+      return { ...cost, index };
+    }
+
+    if (!installDate.success) {
+      return { ...installDate, index };
+    }
+
+    if (!notes.success) {
+      return { ...notes, index };
+    }
+
+    if (!purchaseUrl.success) {
+      return { ...purchaseUrl, index };
+    }
+
+    validated.push({
+      part_name: partName.data,
+      brand: brand.data,
+      category: category.data,
+      status: status.data,
+      cost: cost.data,
+      install_date: installDate.data,
+      notes: notes.data,
+      purchase_url: purchaseUrl.data,
+    });
+  }
+
+  try {
+    const auth = await getAuthContext();
+
+    if (!auth.success) {
+      return {
+        success: false,
+        error: auth.error,
+      };
+    }
+
+    const vehicleId = vehicleIdValue.trim();
+
+    const ownership = await verifyVehicleOwnership(
+      auth.data.supabase,
+      vehicleId,
+      auth.data.userId,
+    );
+
+    if (!ownership.success) {
+      return {
+        success: false,
+        error: ownership.error,
+      };
+    }
+
+ const rows: Array<ModInsert & Record<string, unknown>> = validated.map(
+  (draft) => ({
+    ...draft,
+    vehicle_id: vehicleId,
+    user_id: auth.data.userId,
+  }),
+);
+
+    const { error } = await auth.data.supabase
+      .from("mods")
+      .insert(rows);
+
+    if (error) {
+      console.error(
+        "Could not save Smart Quick Add batch.",
+        error,
+      );
+
+      return {
+        success: false,
+        error:
+          "Could not add these modifications. Please review the batch and try again.",
+      };
+    }
+
+    revalidatePath("/garage");
+    revalidatePath(`/garage/${vehicleId}`);
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error(
+      "Smart Quick Add batch creation failed.",
+      error,
+    );
+
+    return {
+      success: false,
+      error:
+        "Could not add these modifications. Please try again.",
+    };
+  }
+}

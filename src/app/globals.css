@@ -1902,6 +1902,138 @@
   }
 }
 
+/* Unified Add Step 3 */
+
+.unified-review {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.unified-review__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.unified-review__heading h3 {
+  margin-top: 0.3rem;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.unified-review__heading > span {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.unified-review__helper {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.unified-review__list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.unified-review__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.85rem;
+  background: var(--surface-inset);
+  padding: 0.8rem;
+}
+
+.unified-review__content {
+  min-width: 0;
+}
+
+.unified-review__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.unified-review__card h4 {
+  margin-top: 0.38rem;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.unified-review__card p {
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.unified-review__link {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.58rem;
+}
+
+.unified-review__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.unified-review__actions button {
+  min-height: 2.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  background: var(--surface-primary);
+  padding: 0 0.65rem;
+  color: var(--foreground);
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+
+.unified-review__actions button:last-child {
+  width: 2.4rem;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.unified-review__add,
+.unified-review__submit {
+  width: 100%;
+  min-height: 3.1rem;
+}
+
+@media (max-width: 360px) {
+  .unified-review__card {
+    grid-template-columns: 1fr;
+  }
+
+  .unified-review__actions {
+    justify-content: flex-end;
+  }
+}
+
   .build-add-form {
     min-width: 0;
     border: 1px solid var(--border-subtle);

@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createModsBatch } from "@/actions/mods";
 import { UnifiedAddStart } from "@/components/mods/unified-add-start";
 import { UnifiedAddEntry } from "@/components/mods/unified-add-entry";
+import { UnifiedAddReview } from "@/components/mods/unified-add-review";
 import type { UnifiedModDraft } from "@/types/unified-add";
 
 interface AddModDialogProps {
@@ -10,7 +13,7 @@ interface AddModDialogProps {
   onClose: () => void;
 }
 
-type UnifiedStep = "start" | "entry";
+type UnifiedStep = "start" | "entry" | "review";
 
 function createDraft(): UnifiedModDraft {
   return {
@@ -28,13 +31,27 @@ function createDraft(): UnifiedModDraft {
 }
 
 export function AddModDialog({
-  vehicleId: _vehicleId,
+  vehicleId,
   onClose,
 }: AddModDialogProps) {
-  const [step, setStep] = useState<UnifiedStep>("start");
+  const router = useRouter();
+
+  const [step, setStep] =
+    useState<UnifiedStep>("start");
+
   const [quantity, setQuantity] = useState(1);
-  const [drafts, setDrafts] = useState<UnifiedModDraft[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
+
+  const [drafts, setDrafts] =
+    useState<UnifiedModDraft[]>([]);
+
+  const [activeIndex, setActiveIndex] =
+    useState(0);
+
+  const [isSaving, setIsSaving] =
+    useState(false);
+
+  const [error, setError] =
+    useState<string | null>(null);
 
   function startQuickAdd() {
     setDrafts(
@@ -45,18 +62,27 @@ export function AddModDialog({
     );
 
     setActiveIndex(0);
+    setError(null);
     setStep("entry");
   }
 
-  function updateActiveDraft(nextDraft: UnifiedModDraft) {
+  function updateActiveDraft(
+    nextDraft: UnifiedModDraft,
+  ) {
     setDrafts((current) =>
       current.map((draft, index) =>
-        index === activeIndex ? nextDraft : draft,
+        index === activeIndex
+          ? nextDraft
+          : draft,
       ),
     );
+
+    setError(null);
   }
 
   function goPrevious() {
+    setError(null);
+
     if (activeIndex === 0) {
       setStep("start");
       return;
@@ -66,17 +92,96 @@ export function AddModDialog({
   }
 
   function goNext() {
-    if (activeIndex >= drafts.length - 1) {
+    setError(null);
+
+    if (activeIndex === drafts.length - 1) {
+      setStep("review");
       return;
     }
 
     setActiveIndex((current) => current + 1);
   }
 
+  function editDraft(index: number) {
+    setActiveIndex(index);
+    setError(null);
+    setStep("entry");
+  }
+
+  function removeDraft(index: number) {
+    setDrafts((current) =>
+      current.filter(
+        (_, draftIndex) => draftIndex !== index,
+      ),
+    );
+
+    setError(null);
+  }
+
+  function addAnotherDraft() {
+    if (drafts.length >= 10) {
+      return;
+    }
+
+    const nextIndex = drafts.length;
+
+    setDrafts((current) => [
+      ...current,
+      createDraft(),
+    ]);
+
+    setActiveIndex(nextIndex);
+    setError(null);
+    setStep("entry");
+  }
+
+  async function submitBatch() {
+    if (isSaving || drafts.length === 0) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      const result = await createModsBatch(
+        vehicleId,
+        drafts,
+      );
+
+      if (!result.success) {
+        setError(result.error);
+
+        if (result.index !== undefined) {
+          setActiveIndex(result.index);
+          setStep("entry");
+        }
+
+        return;
+      }
+
+      router.refresh();
+      onClose();
+    } catch (caught) {
+      console.error(
+        "Smart Quick Add request failed.",
+        caught,
+      );
+
+      setError(
+        "Could not add these modifications. Please try again.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   const eyebrow =
     step === "start"
       ? "Unified Add Flow • Step 1 of 3"
-      : "Unified Add Flow • Step 2 of 3";
+      : step === "entry"
+        ? "Unified Add Flow • Step 2 of 3"
+        : "Unified Add Flow • Step 3 of 3";
 
   return (
     <div className="add-mod__backdrop">
@@ -104,6 +209,7 @@ export function AddModDialog({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSaving}
             aria-label="Close Add Modification"
             className="add-mod__close"
           >
@@ -119,14 +225,27 @@ export function AddModDialog({
           />
         )}
 
-        {step === "entry" && drafts[activeIndex] && (
-          <UnifiedAddEntry
-            draft={drafts[activeIndex]}
-            index={activeIndex}
-            total={drafts.length}
-            onChange={updateActiveDraft}
-            onPrevious={goPrevious}
-            onNext={goNext}
+        {step === "entry" &&
+          drafts[activeIndex] && (
+            <UnifiedAddEntry
+              draft={drafts[activeIndex]}
+              index={activeIndex}
+              total={drafts.length}
+              onChange={updateActiveDraft}
+              onPrevious={goPrevious}
+              onNext={goNext}
+            />
+          )}
+
+        {step === "review" && (
+          <UnifiedAddReview
+            drafts={drafts}
+            onEdit={editDraft}
+            onRemove={removeDraft}
+            onAddAnother={addAnotherDraft}
+            onSubmit={submitBatch}
+            isSaving={isSaving}
+            error={error}
           />
         )}
       </section>
