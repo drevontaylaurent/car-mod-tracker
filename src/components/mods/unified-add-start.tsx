@@ -18,6 +18,8 @@ interface ScreenshotResult {
   id: string;
   fileName: string;
   text: string;
+  screenshotUrl: string;
+  screenshotFile: File;
 }
 
 const QUICK_COUNTS = [1, 3, 5, 10] as const;

@@ -95,6 +95,17 @@ export function UnifiedAddEntry({
       </div>
 
       <div className="unified-entry__card">
+        {(draft.screenshotUrl || draft.screenshotFile) && (
+          <div className="unified-entry__screenshot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={draft.screenshotUrl}
+              alt={`Uploaded screenshot for ${draft.partName || "this modification"}`}
+            />
+            <span>Screenshot attached</span>
+          </div>
+        )}
+
         <label className="field-label unified-entry__field">
           <span className="unified-entry__field-heading">
             <span>Part Name *</span>

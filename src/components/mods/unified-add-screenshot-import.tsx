@@ -7,6 +7,8 @@ interface ScreenshotResult {
   id: string;
   fileName: string;
   text: string;
+  screenshotUrl: string;
+  screenshotFile: File;
 }
 
 interface UnifiedAddScreenshotImportProps {
@@ -33,11 +35,13 @@ export function UnifiedAddScreenshotImport({
     }
 
     const selected = Array.from(fileList).filter((file) =>
-      file.type.startsWith("image/"),
+      ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) &&
+      file.size > 0 &&
+      file.size <= 4 * 1024 * 1024,
     );
 
     if (selected.length === 0) {
-      setError("Choose at least one image.");
+      setError("Choose a non-empty JPEG, PNG, WebP, or AVIF image up to 4 MB.");
       setFiles([]);
       return;
     }
@@ -76,6 +80,9 @@ export function UnifiedAddScreenshotImport({
           id: crypto.randomUUID(),
           fileName: file.name,
           text: result.data.text.trim(),
+          screenshotUrl:
+            URL.createObjectURL(file),
+          screenshotFile: file,
         });
       }
 
@@ -108,7 +115,7 @@ export function UnifiedAddScreenshotImport({
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept="image/png,image/jpeg,image/webp,image/avif"
         multiple
         hidden
         onChange={(event) => handleFiles(event.target.files)}

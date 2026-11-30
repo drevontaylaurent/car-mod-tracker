@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createModsBatch } from "@/actions/mods";
+import {
+  createModsBatch,
+  uploadModScreenshot,
+} from "@/actions/mods";
 import { UnifiedAddStart } from "@/components/mods/unified-add-start";
 import { UnifiedAddEntry } from "@/components/mods/unified-add-entry";
 import { UnifiedAddReview } from "@/components/mods/unified-add-review";
@@ -167,9 +170,45 @@ export function AddModDialog({
     setError(null);
 
     try {
+      const persistedDrafts: UnifiedModDraft[] = [];
+
+      for (const draft of drafts) {
+        if (draft.screenshotFile && !draft.screenshotPath) {
+          const upload = await uploadModScreenshot(
+            vehicleId,
+            draft.id,
+            draft.screenshotFile,
+          );
+
+          if (!upload.success) {
+            setError(upload.error);
+            return;
+          }
+
+          persistedDrafts.push({
+            ...draft,
+            screenshotPath: upload.data.photoPath,
+            screenshotUrl: upload.data.photoUrl,
+          });
+        } else {
+          persistedDrafts.push(draft);
+        }
+      }
+
+      setDrafts(persistedDrafts);
+
+      const safeDrafts = persistedDrafts.map((draft) => {
+        const {
+          screenshotFile: _screenshotFile,
+          ...safeDraft
+        } = draft;
+        void _screenshotFile;
+        return safeDraft;
+      });
+
       const result = await createModsBatch(
         vehicleId,
-        drafts,
+        safeDrafts,
       );
 
       if (!result.success) {

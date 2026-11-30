@@ -14,6 +14,12 @@ import {
 } from "@/types/database";
 import type { GarageModSummary } from "@/types/garage";
 import { normalizePurchaseUrl } from "@/lib/purchase-url";
+import {
+  getVehiclePhotoUrl,
+  removeVehiclePhotoObject,
+  uploadVehiclePhotoObject,
+  validateVehiclePhoto,
+} from "@/lib/vehicle-media";
 
 type ModFormState = ActionResult<Mod> | undefined;
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -187,6 +193,73 @@ function isModStatus(value: string): value is ModStatus {
   return MOD_STATUSES.some((status) => status === value);
 }
 
+export async function uploadModScreenshot(
+  vehicleIdValue: string,
+  draftIdValue: string,
+  file: File,
+): Promise<ActionResult<{ photoPath: string; photoUrl: string }>> {
+  if (
+    typeof vehicleIdValue !== "string" ||
+    !isUuid(vehicleIdValue.trim()) ||
+    typeof draftIdValue !== "string" ||
+    !isUuid(draftIdValue.trim())
+  ) {
+    return { success: false, error: "Select a valid modification screenshot." };
+  }
+
+  const validation = await validateVehiclePhoto(file);
+  if (!validation.success) {
+    return validation;
+  }
+
+  try {
+    const auth = await getAuthContext();
+    if (!auth.success) return auth;
+
+    const vehicleId = vehicleIdValue.trim();
+    const ownership = await verifyVehicleOwnership(
+      auth.data.supabase,
+      vehicleId,
+      auth.data.userId,
+    );
+    if (!ownership.success) return ownership;
+
+    const extension = validation.data === "image/jpeg"
+      ? "jpg"
+      : validation.data === "image/png"
+        ? "png"
+        : validation.data === "image/webp"
+          ? "webp"
+          : "avif";
+    const photoPath =
+      `${auth.data.userId}/${vehicleId}/${draftIdValue.trim()}.${extension}`;
+
+    const upload = await uploadVehiclePhotoObject(
+      auth.data.supabase,
+      photoPath,
+      file,
+      validation.data,
+    );
+    if (!upload.success) {
+      return { success: false, error: "Could not save the modification screenshot. Please try again." };
+    }
+
+    const photoUrl = await getVehiclePhotoUrl(
+      auth.data.supabase,
+      photoPath,
+    );
+    if (!photoUrl) {
+      await removeVehiclePhotoObject(auth.data.supabase, photoPath);
+      return { success: false, error: "The screenshot uploaded, but its preview could not be created." };
+    }
+
+    return { success: true, data: { photoPath, photoUrl } };
+  } catch (error) {
+    console.error("Modification screenshot upload failed.", error);
+    return { success: false, error: "Could not upload this modification screenshot." };
+  }
+}
+
 export async function getVehicleMods(
   vehicleId: string,
 ): Promise<ActionResult<Mod[]>> {
@@ -227,7 +300,17 @@ export async function getVehicleMods(
       return { success: false, error: "Could not load modifications. Please try again." };
     }
 
-    return { success: true, data };
+    const modsWithMedia = await Promise.all(
+      data.map(async (mod) => ({
+        ...mod,
+        photoUrl: await getVehiclePhotoUrl(
+          auth.data.supabase,
+          mod.photo_path,
+        ),
+      })),
+    );
+
+    return { success: true, data: modsWithMedia };
   } catch (error) {
     console.error("Modification lookup failed.", error);
     return { success: false, error: "Could not load modifications. Please try again." };
@@ -588,7 +671,7 @@ export async function deleteMod(modId: string): Promise<ActionResult<null>> {
       .eq("id", id)
       .eq("vehicle_id", ownership.data)
       .eq("user_id", auth.data.userId)
-      .select("id")
+      .select("id, photo_path")
       .maybeSingle();
 
     if (error) {
@@ -597,6 +680,13 @@ export async function deleteMod(modId: string): Promise<ActionResult<null>> {
     }
     if (!data) {
       return { success: false, error: "Modification not found." };
+    }
+
+    if (data.photo_path) {
+      await removeVehiclePhotoObject(
+        auth.data.supabase,
+        data.photo_path,
+      );
     }
 
     revalidatePath(`/garage/${ownership.data}`);
@@ -755,6 +845,33 @@ export async function createModsBatch(
       return { ...purchaseUrl, index };
     }
 
+    let photoPath: string | null = null;
+    const rawPhotoPath = record.screenshotPath;
+    if (rawPhotoPath !== undefined && rawPhotoPath !== null) {
+      if (typeof rawPhotoPath !== "string") {
+        return {
+          success: false,
+          index,
+          error: "Enter valid modification screenshot details.",
+        };
+      }
+      photoPath = rawPhotoPath.trim();
+      const pathParts = photoPath.split("/");
+      const draftId = typeof record.id === "string" ? record.id.trim() : "";
+      if (
+        pathParts.length !== 3 ||
+        pathParts[1] !== vehicleIdValue.trim() ||
+        !pathParts[2].startsWith(`${draftId}.`) ||
+        !isUuid(draftId)
+      ) {
+        return {
+          success: false,
+          index,
+          error: "Enter valid modification screenshot details.",
+        };
+      }
+    }
+
     validated.push({
       part_name: partName.data,
       brand: brand.data,
@@ -764,6 +881,7 @@ export async function createModsBatch(
       install_date: installDate.data,
       notes: notes.data,
       purchase_url: purchaseUrl.data,
+      photo_path: photoPath,
     });
   }
 
@@ -792,13 +910,27 @@ export async function createModsBatch(
       };
     }
 
- const rows: Array<ModInsert & Record<string, unknown>> = validated.map(
-  (draft) => ({
-    ...draft,
-    vehicle_id: vehicleId,
-    user_id: auth.data.userId,
-  }),
-);
+    for (const [index, draft] of validated.entries()) {
+      if (
+        draft.photo_path &&
+        !draft.photo_path.startsWith(
+          `${auth.data.userId}/${vehicleId}/`,
+        )
+      ) {
+        return {
+          success: false,
+          index,
+          error: "Enter valid modification screenshot details.",
+        };
+      }
+    }
+
+    const rows: Array<ModInsert & Record<string, unknown>> =
+      validated.map((draft) => ({
+        ...draft,
+        vehicle_id: vehicleId,
+        user_id: auth.data.userId,
+      }));
 
     const { error } = await auth.data.supabase
       .from("mods")
@@ -808,6 +940,19 @@ export async function createModsBatch(
       console.error(
         "Could not save Smart Quick Add batch.",
         error,
+      );
+
+      await Promise.all(
+        validated
+          .flatMap((draft) =>
+            draft.photo_path ? [draft.photo_path] : [],
+          )
+          .map((photoPath) =>
+            removeVehiclePhotoObject(
+              auth.data.supabase,
+              photoPath,
+            ),
+          ),
       );
 
       return {

@@ -49,6 +49,15 @@ export function UnifiedAddReview({
             className="unified-review__card"
           >
             <div className="unified-review__content">
+              {(draft.screenshotUrl || draft.screenshotFile) && (
+                <div className="unified-review__thumbnail">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={draft.screenshotUrl}
+                    alt=""
+                  />
+                </div>
+              )}
               <div className="unified-review__top">
                 <span>{draft.system}</span>
 

@@ -14,4 +14,7 @@ export interface UnifiedModDraft {
   purchaseUrl: string;
   installDate: string;
   notes: string;
+  screenshotUrl?: string;
+  screenshotFile?: File;
+  screenshotPath?: string;
 }

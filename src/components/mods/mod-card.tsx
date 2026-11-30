@@ -71,9 +71,19 @@ export function ModCard({ mod }: ModCardProps) {
 
   return (
     <article className="open-build__mod-row" data-status={status}>
-      <div className="open-build__category-marker" aria-hidden="true">
-        {mod.category.split(" ")[0].toUpperCase()}
-      </div>
+      {mod.photoUrl ? (
+        <div className="open-build__mod-screenshot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mod.photoUrl}
+            alt={`Uploaded screenshot for ${mod.part_name}`}
+          />
+        </div>
+      ) : (
+        <div className="open-build__category-marker" aria-hidden="true">
+          {mod.category.split(" ")[0].toUpperCase()}
+        </div>
+      )}
       <h3 className="open-build__part-name" title={mod.part_name}>
         {mod.part_name}
       </h3>
