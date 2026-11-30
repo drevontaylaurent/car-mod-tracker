@@ -209,6 +209,10 @@ function parseCreatePhase(formData: FormData): ActionResult<CreateBuildPhaseInpu
   if (!targetCompletionDate.success) {
     return targetCompletionDate;
   }
+  const statusValue = formData.get("status");
+  if (typeof statusValue !== "string" || !isBuildPhaseStatus(statusValue)) {
+    return { success: false, error: "Choose a valid phase status." };
+  }
 
   return {
     success: true,
@@ -217,6 +221,7 @@ function parseCreatePhase(formData: FormData): ActionResult<CreateBuildPhaseInpu
       name: name.data,
       description: description.data,
       targetCompletionDate: targetCompletionDate.data,
+      status: statusValue,
     },
   };
 }
@@ -404,9 +409,10 @@ export async function createBuildPhase(
         name: parsed.data.name,
         description: parsed.data.description,
         position: (lastPhase?.position ?? -1) + 1,
-        status: "planned",
+        status: parsed.data.status,
         target_completion_date: parsed.data.targetCompletionDate,
-        completed_at: null,
+        completed_at:
+          parsed.data.status === "completed" ? new Date().toISOString() : null,
       })
       .select("*")
       .single();
@@ -559,6 +565,69 @@ export async function updateBuildPhaseStatus(
     return {
       success: false,
       error: "Could not update this phase status. Please try again.",
+    };
+  }
+}
+
+export async function reorderBuildPhases(
+  vehicleId: string,
+  phaseIds: string[],
+): Promise<ActionResult<null>> {
+  if (
+    !isUuid(vehicleId) ||
+    !Array.isArray(phaseIds) ||
+    phaseIds.length === 0 ||
+    phaseIds.length > 100 ||
+    !phaseIds.every(isUuid) ||
+    new Set(phaseIds).size !== phaseIds.length
+  ) {
+    return { success: false, error: "Choose a valid phase order." };
+  }
+
+  try {
+    const auth = await getAuthContext();
+    if (!auth.success) {
+      return auth;
+    }
+    const normalizedVehicleId = vehicleId.trim();
+    const ownership = await verifyVehicleOwnership(
+      auth.data.supabase,
+      normalizedVehicleId,
+      auth.data.userId,
+    );
+    if (!ownership.success) {
+      return ownership;
+    }
+
+    const { error } = await auth.data.supabase.rpc("reorder_build_phases", {
+      p_vehicle_id: normalizedVehicleId,
+      p_phase_ids: phaseIds.map((phaseId) => phaseId.trim()),
+    });
+    if (error) {
+      console.error("Could not reorder vehicle build phases.", error);
+      if (error.code === "PGRST202") {
+        return {
+          success: false,
+          error:
+            "Phase ordering is unavailable. Apply the Build Timeline ordering migration.",
+        };
+      }
+      return {
+        success: false,
+        error: timelineStorageError(
+          error,
+          "Could not reorder these phases. Please try again.",
+        ),
+      };
+    }
+
+    revalidatePath(`/garage/${normalizedVehicleId}`);
+    return { success: true, data: null };
+  } catch (error) {
+    console.error("Build phase reordering failed.", error);
+    return {
+      success: false,
+      error: "Could not reorder these phases. Please try again.",
     };
   }
 }

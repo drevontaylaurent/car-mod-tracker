@@ -13,9 +13,11 @@ import type { BuildPhaseMetrics } from "@/lib/build-timeline";
 interface BuildPhaseCardProps {
   vehicleId: string;
   phase: BuildPhase;
+  phaseIds: string[];
   metrics: BuildPhaseMetrics;
   assignedMods: Mod[];
   availableMods: Mod[];
+  onOpenInventory: () => void;
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -35,39 +37,57 @@ function formatTargetDate(value: string): string {
 export function BuildPhaseCard({
   vehicleId,
   phase,
+  phaseIds,
   metrics,
   assignedMods,
   availableMods,
+  onOpenInventory,
 }: BuildPhaseCardProps) {
   const [isExpanded, setIsExpanded] = useState(true);
   const bodyId = `phase-body-${phase.id}`;
 
   return (
-    <li className="build-timeline__phase" data-status={phase.status}>
+    <li
+      id={`build-phase-${phase.id}`}
+      className="build-timeline__phase"
+      data-status={phase.status}
+    >
       <article className="build-timeline__phase-card">
         <header className="build-timeline__phase-header">
           <div className="build-timeline__phase-identity">
+            <p className="build-timeline__phase-index">
+              PHASE {phase.position + 1} / {phaseIds.length}
+            </p>
             <h3>{getPhaseTitle(phase)}</h3>
           </div>
-          <div className="build-timeline__phase-cost">
-            <strong>{currencyFormatter.format(metrics.trackedCost)}</strong>
-            <span>
-              {phase.status === "completed" ? "Total Cost" : "Est. Cost"}
-            </span>
+          <div className="build-timeline__phase-header-actions">
+            <div className="build-timeline__phase-cost">
+              <strong>{currencyFormatter.format(metrics.trackedCost)}</strong>
+              <span>
+                {phase.status === "completed" ? "Total Cost" : "Est. Cost"}
+              </span>
+            </div>
+            <BuildPhaseManagement
+              vehicleId={vehicleId}
+              phase={phase}
+              phaseIds={phaseIds}
+            />
+            <button
+              type="button"
+              className="build-timeline__toggle"
+              aria-expanded={isExpanded}
+              aria-controls={bodyId}
+              aria-label={`${isExpanded ? "Collapse" : "Expand"} phase ${phase.position} modifications (${assignedMods.length})`}
+              onClick={() => setIsExpanded((open) => !open)}
+            >
+              <span aria-hidden="true">
+                {isExpanded ? "−" : "+"} Mods {assignedMods.length}
+              </span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 15 6-6 6 6" />
+              </svg>
+            </button>
           </div>
-          <BuildPhaseManagement vehicleId={vehicleId} phase={phase} />
-          <button
-            type="button"
-            className="build-timeline__toggle"
-            aria-expanded={isExpanded}
-            aria-controls={bodyId}
-            aria-label={`${isExpanded ? "Collapse" : "Expand"} phase ${phase.position}`}
-            onClick={() => setIsExpanded((open) => !open)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m6 15 6-6 6 6" />
-            </svg>
-          </button>
         </header>
 
         <BuildPhaseControls
@@ -77,6 +97,18 @@ export function BuildPhaseCard({
           totalModCount={metrics.totalModCount}
         />
 
+        {phase.target_completion_date && (
+          <p className="build-timeline__phase-target">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+            </svg>
+            <span>TARGET</span>
+            <time dateTime={phase.target_completion_date}>
+              {formatTargetDate(phase.target_completion_date)}
+            </time>
+          </p>
+        )}
         <div
           className="build-timeline__phase-progress"
           role="progressbar"
@@ -89,42 +121,44 @@ export function BuildPhaseCard({
         </div>
         <div className="build-timeline__phase-progress-caption">
           <span>{metrics.progressPercent}%</span>
-          {phase.target_completion_date && (
-            <span>
-              Target completion ·{" "}
-              {formatTargetDate(phase.target_completion_date)}
-            </span>
-          )}
+          <span>
+            {metrics.installedModCount} / {metrics.totalModCount} installed
+          </span>
         </div>
 
         <div id={bodyId} hidden={!isExpanded}>
-        {phase.description && (
-          <p className="build-timeline__phase-description">
-            {phase.description}
-          </p>
-        )}
-        <ul className="build-timeline__mod-list">
-          {assignedMods.length > 0 ? (
-            assignedMods.map((mod) => (
-              <PhaseModificationItem
-                key={mod.id}
-                vehicleId={vehicleId}
-                phase={phase}
-                mod={mod}
-              />
-            ))
-          ) : (
-            <li className="build-timeline__no-mods">
-              No modifications in this phase yet.
-            </li>
+          {phase.description && (
+            <p className="build-timeline__phase-description">
+              {phase.description}
+            </p>
           )}
-        </ul>
+          <div className="build-timeline__assigned-heading">
+            <span>ASSIGNED PARTS ({assignedMods.length})</span>
+            <span>Tap status to update</span>
+          </div>
+          <ul className="build-timeline__mod-list">
+            {assignedMods.length > 0 ? (
+              assignedMods.map((mod) => (
+                <PhaseModificationItem
+                  key={`${mod.id}-${mod.updated_at}`}
+                  vehicleId={vehicleId}
+                  phase={phase}
+                  mod={mod}
+                  onOpenInventory={onOpenInventory}
+                />
+              ))
+            ) : (
+              <li className="build-timeline__no-mods">
+                No modifications in this phase yet.
+              </li>
+            )}
+          </ul>
 
-        <AssignModificationControl
-          vehicleId={vehicleId}
-          phaseId={phase.id}
-          availableMods={availableMods}
-        />
+          <AssignModificationControl
+            vehicleId={vehicleId}
+            phaseId={phase.id}
+            availableMods={availableMods}
+          />
         </div>
       </article>
     </li>

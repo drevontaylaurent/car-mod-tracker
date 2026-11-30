@@ -147,6 +147,7 @@ export function VehicleBuildWorkspace({
           phases={phases}
           mods={mods}
           loadError={timelineError}
+          onOpenInventory={() => setActiveSection("inventory")}
         />
       </section>
 

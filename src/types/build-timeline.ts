@@ -54,6 +54,7 @@ export interface CreateBuildPhaseInput {
   name: string;
   description: string | null;
   targetCompletionDate: string | null;
+  status: BuildPhaseStatus;
 }
 
 export interface UpdateBuildPhaseInput {

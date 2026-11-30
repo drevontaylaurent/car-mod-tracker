@@ -176,6 +176,10 @@ export interface Database {
     };
     Views: { [_ in never]: never };
     Functions: {
+      reorder_build_phases: {
+        Args: { p_vehicle_id: string; p_phase_ids: string[] };
+        Returns: undefined;
+      };
       get_shared_build: {
         Args: { p_token: string };
         Returns: unknown;

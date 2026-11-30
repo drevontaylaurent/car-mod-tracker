@@ -18,6 +18,7 @@ interface BuildTimelineProps {
   phases: BuildPhase[] | null;
   mods: Mod[];
   loadError: string | null;
+  onOpenInventory: () => void;
 }
 
 export function BuildTimeline({
@@ -25,96 +26,69 @@ export function BuildTimeline({
   phases,
   mods,
   loadError,
+  onOpenInventory,
 }: BuildTimelineProps) {
   const metrics = phases ? getBuildTimelineMetrics(phases, mods) : null;
   const availableMods = mods.filter((mod) => !mod.phase_id);
+  const phaseIds = phases?.map((phase) => phase.id) ?? [];
 
   return (
-    <section
-      className="build-timeline"
-      aria-labelledby="build-timeline-heading"
-    >
-      <header className="build-timeline__header">
-        <div className="build-timeline__title">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="20" />
-            <path d="M24 12v13l9 5" />
-          </svg>
-          <div>
-            <h2 id="build-timeline-heading">Build Timeline</h2>
-            <p>Plan. Track. Complete. Your build, one phase at a time.</p>
-          </div>
-        </div>
-        <section
-          className="build-timeline__overall"
-          aria-label="Overall timeline progress"
-        >
-          <span>Overall Progress</span>
-          {metrics && metrics.totalPhaseCount > 0 ? (
-            <>
-              <strong>{metrics.overallProgressPercent}%</strong>
-              <progress
-                max={100}
-                value={metrics.overallProgressPercent}
-                aria-label={`${metrics.completedPhaseCount} of ${metrics.totalPhaseCount} phases completed`}
-              />
-              <small>
-                {metrics.completedPhaseCount} / {metrics.totalPhaseCount} phases
-                complete
-              </small>
-            </>
-          ) : (
-            <p>No phases to measure yet.</p>
-          )}
-        </section>
-      </header>
-
+    <section className="build-timeline">
       {loadError || !phases ? (
         <p role="alert" className="build-timeline__load-error">
           {loadError ??
             "Build Timeline data is unavailable. Refresh the page and try again."}
         </p>
       ) : (
-        <>
-          {phases.length === 0 ? (
-            <div className="build-timeline__empty">
-              <p className="technical-label">BUILD TIMELINE</p>
-              <h3>No build phases yet.</h3>
-              <p>Create your first phase to start organizing your build.</p>
-            </div>
-          ) : (
-            <>
-              <ol className="build-timeline__phases" aria-label="Build phases">
-                {phases.map((phase) => {
-                  const phaseMods = mods.filter(
-                    (mod) => mod.phase_id === phase.id,
-                  );
-                  return (
-                    <BuildPhaseCard
-                      key={`${phase.id}-${phase.updated_at}`}
-                      vehicleId={vehicleId}
-                      phase={phase}
-                      metrics={getBuildPhaseMetrics(phase, mods)}
-                      assignedMods={phaseMods}
-                      availableMods={availableMods}
-                    />
-                  );
-                })}
-              </ol>
-              {metrics && (
-                <>
+        <CreateBuildPhaseForm vehicleId={vehicleId}>
+          {(openAddPhase) =>
+            phases.length === 0 ? (
+              <div className="build-timeline__empty">
+                <p className="technical-label">BUILD TIMELINE</p>
+                <h3>No build phases yet.</h3>
+                <p>Create your first phase to start organizing your build.</p>
+                <button
+                  type="button"
+                  className="build-timeline__summary-add"
+                  onClick={openAddPhase}
+                >
+                  <span aria-hidden="true">+</span> Add New Phase
+                </button>
+              </div>
+            ) : (
+              <>
+                {metrics && (
                   <BuildTimelineSummary
                     phases={phases}
                     mods={mods}
-                    totalTrackedCost={metrics.trackedPhaseCost}
+                    metrics={metrics}
+                    onAddPhase={openAddPhase}
                   />
-                  <BuildTimelineHistory mods={mods} />
-                </>
-              )}
-            </>
-          )}
-          <CreateBuildPhaseForm vehicleId={vehicleId} />
-        </>
+                )}
+                <ol className="build-timeline__phases" aria-label="Build phases">
+                  {phases.map((phase) => {
+                    const phaseMods = mods.filter(
+                      (mod) => mod.phase_id === phase.id,
+                    );
+                    return (
+                      <BuildPhaseCard
+                        key={`${phase.id}-${phase.updated_at}`}
+                        vehicleId={vehicleId}
+                        phase={phase}
+                        phaseIds={phaseIds}
+                        metrics={getBuildPhaseMetrics(phase, mods)}
+                        assignedMods={phaseMods}
+                        availableMods={availableMods}
+                        onOpenInventory={onOpenInventory}
+                      />
+                    );
+                  })}
+                </ol>
+                <BuildTimelineHistory mods={mods} />
+              </>
+            )
+          }
+        </CreateBuildPhaseForm>
       )}
     </section>
   );
