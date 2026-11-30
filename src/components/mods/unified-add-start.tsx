@@ -31,7 +31,7 @@ export function UnifiedAddStart({
   onScreenshotDrafts,
 }: UnifiedAddStartProps) {
   function setQuantity(next: number) {
-    onQuantityChange(Math.max(1, Math.min(10, next)));
+    onQuantityChange(Math.max(1, next));
   }
 
   function handleExtracted(results: ScreenshotResult[]) {
@@ -93,7 +93,6 @@ export function UnifiedAddStart({
           <button
             type="button"
             aria-label="Increase number of mods"
-            disabled={quantity >= 10}
             onClick={() =>
               setQuantity(quantity + 1)
             }

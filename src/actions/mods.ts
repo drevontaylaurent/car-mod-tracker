@@ -714,14 +714,10 @@ export async function createModsBatch(
     };
   }
 
-  if (
-    !Array.isArray(drafts) ||
-    drafts.length < 1 ||
-    drafts.length > 10
-  ) {
+  if (!Array.isArray(drafts) || drafts.length === 0) {
     return {
       success: false,
-      error: "Add between 1 and 10 modifications.",
+      error: "Add at least one modification.",
     };
   }
 

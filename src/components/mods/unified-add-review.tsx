@@ -111,7 +111,7 @@ export function UnifiedAddReview({
       <button
         type="button"
         className="button-secondary unified-review__add"
-        disabled={isSaving || drafts.length >= 10}
+        disabled={isSaving}
         onClick={onAddAnother}
       >
         + Add Another Mod

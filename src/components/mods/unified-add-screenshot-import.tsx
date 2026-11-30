@@ -46,7 +46,7 @@ export function UnifiedAddScreenshotImport({
       return;
     }
 
-    setFiles(selected.slice(0, 10));
+    setFiles(selected);
     setError(null);
   }
 

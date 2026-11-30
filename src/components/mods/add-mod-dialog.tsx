@@ -81,7 +81,7 @@ export function AddModDialog({
       return;
     }
 
-    setDrafts(screenshotDrafts.slice(0, 10));
+    setDrafts(screenshotDrafts);
     setActiveIndex(0);
 
     setError(
@@ -145,10 +145,6 @@ export function AddModDialog({
   }
 
   function addAnotherDraft() {
-    if (drafts.length >= 10) {
-      return;
-    }
-
     const nextIndex = drafts.length;
 
     setDrafts((current) => [
