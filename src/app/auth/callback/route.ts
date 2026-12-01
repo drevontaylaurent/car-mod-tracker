@@ -4,9 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
+  const isQuickAccess = request.nextUrl.searchParams.get("flow") === "quick-access";
 
   if (!code) {
-    return invalidRecoveryResponse(request);
+    return isQuickAccess
+      ? NextResponse.redirect(new URL("/login?error=invalid-link", request.url))
+      : invalidRecoveryResponse(request);
   }
 
   try {
@@ -17,6 +20,11 @@ export async function GET(request: NextRequest) {
     });
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
       .finally(() => subscription.unsubscribe());
+
+    if (!error && data.session && !isRecovery && isQuickAccess) {
+      (await cookies()).delete("password-recovery-session");
+      return NextResponse.redirect(new URL("/garage", request.url));
+    }
 
     if (error || !data.session || !isRecovery) {
       console.error("Could not verify password recovery code.", error);

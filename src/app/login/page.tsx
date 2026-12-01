@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -69,7 +70,9 @@ export default function LoginPage() {
               Vehicles, modifications, investment — in one place.
             </p>
           </header>
-          <LoginForm />
+          <Suspense fallback={null}>
+            <LoginForm />
+          </Suspense>
           <p className="login-entry__footer">
             VEHICLES / MODIFICATIONS / BUILD PROGRESS
           </p>

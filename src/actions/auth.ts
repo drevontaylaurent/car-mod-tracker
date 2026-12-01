@@ -102,7 +102,9 @@ export async function signOut(
   redirect("/login");
 }
 
-async function getPasswordRecoveryRedirectUrl(): Promise<string> {
+async function getPasswordRecoveryRedirectUrl(
+  path = "/auth/reset-password",
+): Promise<string> {
   const requestHeaders = await headers();
   const hostHeader =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
@@ -125,7 +127,63 @@ async function getPasswordRecoveryRedirectUrl(): Promise<string> {
   }
 
   const protocol = host === "localhost:3000" ? "http:" : "https:";
-  return new URL("/auth/reset-password", `${protocol}//${host}`).toString();
+  return new URL(path, `${protocol}//${host}`).toString();
+}
+
+export async function requestQuickAccess(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const intentValue = formData.get("intent");
+  const emailValue = formData.get("quickAccessEmail");
+  const email = typeof emailValue === "string" ? emailValue.trim() : "";
+  const isSignUp = intentValue === "sign-up";
+
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, error: "Enter a valid email address." };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: isSignUp,
+        emailRedirectTo: await getPasswordRecoveryRedirectUrl(
+          "/auth/callback?flow=quick-access",
+        ),
+      },
+    });
+
+    if (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("Quick Access request failed.", error);
+      }
+      const noAccount =
+        !isSignUp && /signups? not allowed|user not found/i.test(error.message);
+      return {
+        success: false,
+        error: noAccount
+          ? "No garage found for that email. Use Create Your Garage instead."
+          : "Unable to send a link right now. Please try again in a moment.",
+      };
+    }
+
+    return {
+      success: true,
+      message: isSignUp
+        ? "Sign-up link sent. Check your email."
+        : "Quick Access link sent. Check your email.",
+    };
+  } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      console.error("Quick Access request failed.", error);
+    }
+    return {
+      success: false,
+      error: "Unable to send a link right now. Please try again in a moment.",
+    };
+  }
 }
 
 async function getPasswordRecoveryClient() {
