@@ -102,9 +102,40 @@ export async function signOut(
   redirect("/login");
 }
 
-async function getPasswordRecoveryRedirectUrl(
-  path = "/auth/reset-password",
-): Promise<string> {
+function getCanonicalAppOrigin(): string | null {
+  const configured = process.env.APP_URL;
+
+  if (!configured) {
+    return null;
+  }
+
+  const url = new URL(configured);
+  const isLocalhost = url.hostname === "localhost";
+
+  if (url.protocol !== "https:" && !(isLocalhost && url.protocol === "http:")) {
+    throw new Error("APP_URL must use HTTPS.");
+  }
+
+  return url.origin;
+}
+
+function logQuickAccessFailure(error: unknown) {
+  const details = error as { name?: string; status?: number; code?: string; message?: string };
+  console.error("Quick Access email request failed.", {
+    category: details.name ?? "UnknownError",
+    status: details.status,
+    code: details.code,
+    message: details.message,
+  });
+}
+
+async function getPasswordRecoveryRedirectUrl(): Promise<string> {
+  const canonicalOrigin = getCanonicalAppOrigin();
+
+  if (canonicalOrigin) {
+    return new URL("/auth/reset-password", canonicalOrigin).toString();
+  }
+
   const requestHeaders = await headers();
   const hostHeader =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
@@ -127,7 +158,7 @@ async function getPasswordRecoveryRedirectUrl(
   }
 
   const protocol = host === "localhost:3000" ? "http:" : "https:";
-  return new URL(path, `${protocol}//${host}`).toString();
+  return new URL("/auth/reset-password", `${protocol}//${host}`).toString();
 }
 
 export async function requestQuickAccess(
@@ -147,18 +178,11 @@ export async function requestQuickAccess(
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: {
-        shouldCreateUser: isSignUp,
-        emailRedirectTo: await getPasswordRecoveryRedirectUrl(
-          "/auth/callback?flow=quick-access",
-        ),
-      },
+      options: { shouldCreateUser: isSignUp },
     });
 
     if (error) {
-      if (process.env.NODE_ENV === "development") {
-        console.error("Quick Access request failed.", error);
-      }
+      logQuickAccessFailure(error);
       const noAccount =
         !isSignUp && /signups? not allowed|user not found/i.test(error.message);
       return {
@@ -176,9 +200,7 @@ export async function requestQuickAccess(
         : "Quick Access link sent. Check your email.",
     };
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
-      console.error("Quick Access request failed.", error);
-    }
+    logQuickAccessFailure(error);
     return {
       success: false,
       error: "Unable to send a link right now. Please try again in a moment.",
