@@ -130,6 +130,33 @@ function logQuickAccessFailure(stage: "send" | "verify", error: unknown) {
   });
 }
 
+interface OtpVerifyDiagnostics {
+  isSignUp: boolean;
+  emailLength: number;
+  token: string;
+  error: { name?: string; status?: number; code?: string; message?: string } | null;
+  hasUser: boolean;
+  hasSession: boolean;
+}
+
+function logOtpVerifyDiagnostics(details: OtpVerifyDiagnostics) {
+  console.error("otp_verify", {
+    operation: "otp_verify",
+    intent: details.isSignUp ? "sign-up" : "sign-in",
+    emailPresent: details.emailLength > 0,
+    emailLength: details.emailLength,
+    tokenPresent: details.token.length > 0,
+    tokenLength: details.token.length,
+    tokenIsSixAsciiDigits: /^[0-9]{6}$/.test(details.token),
+    errorName: details.error?.name,
+    errorStatus: details.error?.status,
+    errorCode: details.error?.code,
+    errorMessage: details.error?.message,
+    returnedUser: details.hasUser,
+    returnedSession: details.hasSession,
+  });
+}
+
 async function getPasswordRecoveryRedirectUrl(): Promise<string> {
   const canonicalOrigin = getCanonicalAppOrigin();
 
@@ -248,14 +275,26 @@ export async function quickAccess(
       type: "email",
     });
 
+    logOtpVerifyDiagnostics({
+      isSignUp,
+      emailLength: email.length,
+      token,
+      error,
+      hasUser: Boolean(data?.user),
+      hasSession: Boolean(data?.session),
+    });
+
     if (error || !data.session) {
-      if (error) logQuickAccessFailure("verify", error);
+      const rejectedCode =
+        error?.code === "otp_expired" || /expired|invalid/i.test(error?.message ?? "");
       return {
         success: false,
         pendingEmail: email,
         error: quickAccessErrorMessage(
           error,
-          "That code is incorrect or has expired. Request a new code.",
+          rejectedCode
+            ? "That code is incorrect or has expired. Request a new code."
+            : "We could not verify that code right now. Please try again.",
         ),
       };
     }
