@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SignOutControl } from "@/components/auth/sign-out-control";
 import { GarageBottomNavigation } from "@/components/garage/garage-bottom-navigation";
+import { DeleteAccountZone } from "@/components/profile/delete-account-zone";
 import { ShareBuildSheet } from "@/components/profile/share-build-sheet";
 import type { GarageModSummary } from "@/types/garage";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
@@ -148,6 +149,8 @@ export function ProfileDashboard({
         <section className="profile-actions" aria-label="Profile actions">
           <SignOutControl label="Sign Out of Garage" />
         </section>
+
+        <DeleteAccountZone />
       </div>
 
       <GarageBottomNavigation active="profile" />
