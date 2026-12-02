@@ -121,7 +121,7 @@ function QuickAccessFlow({ intent, onChangeEmail }: QuickAccessFlowProps) {
       </button>
 
       {pendingEmail && (
-        <div className="login-credentials-form__recovery">
+        <div className="login-credentials-form__code-actions">
           <button
             type="submit"
             name="step"

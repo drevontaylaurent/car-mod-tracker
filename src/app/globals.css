@@ -4024,6 +4024,25 @@
 
   .login-credentials-form .field-control {
     min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .login-auth-panel,
+  .login-credentials-form {
+    min-width: 0;
+  }
+
+  .login-credentials-form__code-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .login-credentials-form__submit,
+  .login-credentials-form__code-actions button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .login-credentials-form__recovery {
