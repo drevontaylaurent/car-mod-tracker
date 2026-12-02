@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   AuthFormState,
   PasswordRecoveryFormState,
+  QuickAccessState,
 } from "@/types/auth";
 
 export async function authenticate(
@@ -119,13 +120,13 @@ function getCanonicalAppOrigin(): string | null {
   return url.origin;
 }
 
-function logQuickAccessFailure(error: unknown) {
-  const details = error as { name?: string; status?: number; code?: string; message?: string };
-  console.error("Quick Access email request failed.", {
+function logQuickAccessFailure(stage: "send" | "verify", error: unknown) {
+  const details = error as { name?: string; status?: number; code?: string };
+  console.error("Quick Access request failed.", {
+    stage,
     category: details.name ?? "UnknownError",
     status: details.status,
     code: details.code,
-    message: details.message,
   });
 }
 
@@ -161,51 +162,115 @@ async function getPasswordRecoveryRedirectUrl(): Promise<string> {
   return new URL("/auth/reset-password", `${protocol}//${host}`).toString();
 }
 
-export async function requestQuickAccess(
-  _previousState: AuthFormState,
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function quickAccessErrorMessage(error: unknown, fallback: string): string {
+  const details = error as { status?: number; code?: string };
+
+  if (details.status === 429 || details.code === "over_email_send_rate_limit") {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+
+  return fallback;
+}
+
+export async function quickAccess(
+  _previousState: QuickAccessState,
   formData: FormData,
-): Promise<AuthFormState> {
-  const intentValue = formData.get("intent");
+): Promise<QuickAccessState> {
+  const step = formData.get("step") === "verify" ? "verify" : "send";
+  const isSignUp = formData.get("intent") === "sign-up";
+  const pendingEmail = formData.has("verificationCode")
+    ? (formData.get("quickAccessEmail") as string | null)?.trim()
+    : undefined;
   const emailValue = formData.get("quickAccessEmail");
   const email = typeof emailValue === "string" ? emailValue.trim() : "";
-  const isSignUp = intentValue === "sign-up";
 
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     return { success: false, error: "Enter a valid email address." };
+  }
+
+  if (step === "send") {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: isSignUp },
+      });
+
+      if (error) {
+        logQuickAccessFailure("send", error);
+        const noAccount =
+          !isSignUp && /signups? not allowed|user not found/i.test(error.message);
+        return {
+          success: false,
+          pendingEmail,
+          error: noAccount
+            ? "No garage found for that email. Use Create Your Garage instead."
+            : quickAccessErrorMessage(
+                error,
+                "Unable to send a code right now. Please try again in a moment.",
+              ),
+        };
+      }
+
+      return {
+        success: true,
+        pendingEmail: email,
+        message: "Verification code sent. Check your email.",
+      };
+    } catch (error) {
+      logQuickAccessFailure("send", error);
+      return {
+        success: false,
+        pendingEmail,
+        error: "Unable to send a code right now. Please try again in a moment.",
+      };
+    }
+  }
+
+  const tokenValue = formData.get("verificationCode");
+  const token = typeof tokenValue === "string" ? tokenValue.trim() : "";
+
+  if (!/^\d{6}$/.test(token)) {
+    return {
+      success: false,
+      pendingEmail: email,
+      error: "Enter the 6-digit verification code.",
+    };
   }
 
   try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       email,
-      options: { shouldCreateUser: isSignUp },
+      token,
+      type: "email",
     });
 
-    if (error) {
-      logQuickAccessFailure(error);
-      const noAccount =
-        !isSignUp && /signups? not allowed|user not found/i.test(error.message);
+    if (error || !data.session) {
+      if (error) logQuickAccessFailure("verify", error);
       return {
         success: false,
-        error: noAccount
-          ? "No garage found for that email. Use Create Your Garage instead."
-          : "Unable to send a link right now. Please try again in a moment.",
+        pendingEmail: email,
+        error: quickAccessErrorMessage(
+          error,
+          "That code is incorrect or has expired. Request a new code.",
+        ),
       };
     }
 
-    return {
-      success: true,
-      message: isSignUp
-        ? "Sign-up link sent. Check your email."
-        : "Quick Access link sent. Check your email.",
-    };
+    (await cookies()).delete("password-recovery-session");
   } catch (error) {
-    logQuickAccessFailure(error);
+    logQuickAccessFailure("verify", error);
     return {
       success: false,
-      error: "Unable to send a link right now. Please try again in a moment.",
+      pendingEmail: email,
+      error: "We could not verify that code right now. Please try again.",
     };
   }
+
+  redirect("/garage");
 }
 
 async function getPasswordRecoveryClient() {
