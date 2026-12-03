@@ -23,7 +23,7 @@ export function GarageBottomNavigation({
       </Link>
       <button type="button" disabled aria-disabled="true">
         Community
-        <span className="sr-only"> — coming later</span>
+        <span className="garage-home-nav__badge">COMING SOON</span>
       </button>
     </nav>
   );

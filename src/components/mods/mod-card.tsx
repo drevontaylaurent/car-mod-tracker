@@ -7,6 +7,7 @@ import { MOD_STATUSES, type Mod } from "@/types/database";
 import { getSafePurchaseUrl } from "@/lib/purchase-url";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { EditModSheet } from "./edit-mod-sheet";
+import { ModVisualTile } from "./mod-visual-tile";
 
 interface ModCardProps {
   mod: Mod;
@@ -71,19 +72,7 @@ export function ModCard({ mod }: ModCardProps) {
 
   return (
     <article className="open-build__mod-row" data-status={status}>
-      {mod.photoUrl ? (
-        <div className="open-build__mod-screenshot">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={mod.photoUrl}
-            alt={`Uploaded screenshot for ${mod.part_name}`}
-          />
-        </div>
-      ) : (
-        <div className="open-build__category-marker" aria-hidden="true">
-          {mod.category.split(" ")[0].toUpperCase()}
-        </div>
-      )}
+      <ModVisualTile partName={mod.part_name} category={mod.category} />
       <h3 className="open-build__part-name" title={mod.part_name}>
         {mod.part_name}
       </h3>
