@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AddVehicleModal } from "@/components/garage/add-vehicle-modal";
 import { GarageBottomNavigation } from "@/components/garage/garage-bottom-navigation";
 import { GarageFleetSummary } from "@/components/garage/garage-fleet-summary";
@@ -25,7 +26,9 @@ export function GarageDashboard({
   modSummaries = [],
   summaryError,
 }: GarageDashboardProps) {
+  const router = useRouter();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [addVehicleNotice, setAddVehicleNotice] = useState<string | null>(null);
   const [selection, setSelection] = useState<VehicleSelection>({
     vehicleId: vehicles[0]?.id ?? "",
     index: 0,
@@ -53,6 +56,11 @@ export function GarageDashboard({
       <GarageHomeHeader onAddVehicle={() => setIsFormOpen(true)} />
 
       <div className="garage-hub__content">
+        {addVehicleNotice && (
+          <p role="status" className="state-message">
+            {addVehicleNotice}
+          </p>
+        )}
         <GarageFleetSummary
           vehicles={vehicles}
           modSummaries={modSummaries}
@@ -103,7 +111,17 @@ export function GarageDashboard({
       </div>
 
       <GarageBottomNavigation />
-      {isFormOpen && <AddVehicleModal onClose={() => setIsFormOpen(false)} />}
+      {isFormOpen && (
+        <AddVehicleModal
+          onClose={() => setIsFormOpen(false)}
+          onSuccess={(vehicleId, notice) => {
+            setSelection({ vehicleId, index: 0 });
+            setAddVehicleNotice(notice ?? "Vehicle added to your garage.");
+            setIsFormOpen(false);
+            router.refresh();
+          }}
+        />
+      )}
     </main>
   );
 }
