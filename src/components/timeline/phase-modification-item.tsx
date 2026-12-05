@@ -6,6 +6,7 @@ import { unassignModificationFromPhase } from "@/actions/build-timeline";
 import { updateModStatus } from "@/actions/mods";
 import type { BuildPhase } from "@/types/build-timeline";
 import { MOD_STATUSES, type Mod, type ModStatus } from "@/types/database";
+import { EditModSheet } from "@/components/mods/edit-mod-sheet";
 
 interface PhaseModificationItemProps {
   vehicleId: string;
@@ -29,6 +30,7 @@ export function PhaseModificationItem({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [status, setStatus] = useState<ModStatus>(mod.status);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const router = useRouter();
 
   async function handleStatusChange(nextStatus: string) {
@@ -83,7 +85,19 @@ export function PhaseModificationItem({
   }
 
   return (
-    <li className="build-timeline__mod" data-status={status}>
+    <li
+      className="build-timeline__mod"
+      data-status={status}
+      role="button"
+      tabIndex={0}
+      onClick={() => setIsEditing(true)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setIsEditing(true);
+        }
+      }}
+    >
       {mod.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -147,6 +161,9 @@ export function PhaseModificationItem({
           {isRemoving ? "Removing..." : "Unassign"}
         </button>
       </div>
+      {isEditing && (
+        <EditModSheet mod={mod} onClose={() => setIsEditing(false)} />
+      )}
       {errorMessage && (
         <p role="alert" className="build-timeline__error">
           {errorMessage}

@@ -6,15 +6,13 @@ import { DiagnosticRow } from "@/components/diagnostics/diagnostic-row";
 import type { VehicleDiagnostic } from "@/types/diagnostics";
 
 type DiagnosticFilter = "all" | "critical" | "minor" | "fixed";
-const DIAGNOSTIC_FILTERS: readonly DiagnosticFilter[] = [
-  "all",
-  "critical",
+const DIAGNOSTIC_FILTERS: readonly Exclude<DiagnosticFilter, "all">[] = [
   "minor",
+  "critical",
   "fixed",
 ];
 
-const FILTER_LABELS: Record<DiagnosticFilter, string> = {
-  all: "ALL",
+const FILTER_LABELS: Record<Exclude<DiagnosticFilter, "all">, string> = {
   critical: "CRITICAL",
   minor: "MINOR",
   fixed: "FIXED",

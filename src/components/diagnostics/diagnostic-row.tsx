@@ -16,6 +16,22 @@ export function DiagnosticRow({
   return (
     <li
       className="open-build__diagnostic-row"
+      role="button"
+      tabIndex={0}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest("button")) return;
+        event.currentTarget
+          .querySelector<HTMLButtonElement>(".open-build__diagnostic-severity")
+          ?.click();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.currentTarget
+            .querySelector<HTMLButtonElement>(".open-build__diagnostic-severity")
+            ?.click();
+        }
+      }}
       data-status={diagnostic.status}
       data-severity={diagnostic.severity}
     >

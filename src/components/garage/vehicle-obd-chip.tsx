@@ -40,7 +40,10 @@ export function VehicleObdChip({
       className="open-build__chip open-build__obd-chip"
       data-severity={unavailable ? "none" : (severity ?? "none")}
       aria-label={label}
-      onClick={onOpenDiagnostics}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpenDiagnostics();
+      }}
     >
       <span className="open-build__obd-dot" aria-hidden="true" />
       <span>OBD-II</span>

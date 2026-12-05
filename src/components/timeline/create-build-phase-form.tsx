@@ -66,7 +66,7 @@ export function CreateBuildPhaseForm({
       {isOpen && (
         <SheetDialog
           eyebrow="BUILD TIMELINE / NEW MILESTONE"
-          title="Add New Phase"
+          title="New Build Phase"
           onClose={closeDialog}
         >
           <form

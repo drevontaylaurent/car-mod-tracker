@@ -25,11 +25,18 @@ export function VehicleProfilePanel({
 
   return (
     <>
-      <section className="open-build__profile" aria-label="Vehicle details">
+      <section
+        className="open-build__profile"
+        aria-label="Vehicle details"
+        onClick={(event) => event.stopPropagation()}
+      >
         <button
           type="button"
           aria-haspopup="dialog"
-          onClick={() => setPanel("specs")}
+          onClick={(event) => {
+            event.stopPropagation();
+            setPanel("specs");
+          }}
           className="open-build__chip open-build__specs-trigger"
         >
             <svg

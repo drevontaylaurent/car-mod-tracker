@@ -20,6 +20,8 @@ export function SheetDialog({ eyebrow, title, onClose, children }: SheetDialogPr
 
   useEffect(() => {
     const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     sheetRef.current
       ?.querySelector<HTMLElement>("input, select, textarea")
       ?.focus();
@@ -33,6 +35,7 @@ export function SheetDialog({ eyebrow, title, onClose, children }: SheetDialogPr
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       if (previouslyFocused instanceof HTMLElement) {
         previouslyFocused.focus();
       }

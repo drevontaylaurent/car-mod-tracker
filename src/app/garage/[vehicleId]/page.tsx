@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { getVehicleBuildPhases } from "@/actions/build-timeline";
 import { getVehicleDiagnostics } from "@/actions/diagnostics";
 import { getVehicleMods } from "@/actions/mods";
-import { getUserVehicle } from "@/actions/vehicles";
+import { getUserVehicle, getUserVehicles } from "@/actions/vehicles";
+import { getGarageModSummaries } from "@/actions/mods";
 import { SignOutControl } from "@/components/auth/sign-out-control";
 import { VehicleBuildWorkspace } from "@/components/garage/vehicle-build-workspace";
 
@@ -25,12 +26,14 @@ async function VehicleBuildContent({
 }) {
   await connection();
   const { vehicleId } = await params;
-  const [vehicleResult, modsResult, diagnosticsResult, phasesResult] =
+  const [vehicleResult, modsResult, diagnosticsResult, phasesResult, otherVehiclesResult, summariesResult] =
     await Promise.all([
       getUserVehicle(vehicleId),
       getVehicleMods(vehicleId),
       getVehicleDiagnostics(vehicleId),
       getVehicleBuildPhases(vehicleId),
+      getUserVehicles(),
+      getGarageModSummaries(),
     ]);
 
   if (!vehicleResult.success) {
@@ -42,6 +45,10 @@ async function VehicleBuildContent({
 
   const vehicle = vehicleResult.data;
   const mods = modsResult.data;
+  const otherVehicles = otherVehiclesResult.success
+    ? otherVehiclesResult.data.filter((v) => v.id !== vehicleId)
+    : [];
+  const modSummaries = summariesResult.success ? summariesResult.data : [];
   const diagnostics = diagnosticsResult.success
     ? diagnosticsResult.data
     : null;
@@ -55,7 +62,9 @@ async function VehicleBuildContent({
     <main className="min-h-screen bg-background text-foreground">
       <VehicleBuildWorkspace
         vehicle={vehicle}
+        otherVehicles={otherVehicles}
         mods={mods}
+        modSummaries={modSummaries}
         diagnostics={diagnostics}
         diagnosticsError={diagnosticsError}
         phases={phases}

@@ -9,13 +9,13 @@ const categoryGroups = MOD_CATEGORY_GROUPS;
 
 interface ModListProps {
   mods: Mod[];
-  statusFilter: ModStatus | null;
-  onResetStatusFilter: () => void;
+  statusFilter: ModStatus;
+  onStatusFilterChange: (status: ModStatus) => void;
 }
 
-export function ModList({ mods, statusFilter, onResetStatusFilter }: ModListProps) {
-  const [categoryFilter, setCategoryFilter] = useState<ModCategoryGroupId | "all">(
-    "all",
+export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListProps) {
+  const [categoryFilter, setCategoryFilter] = useState<ModCategoryGroupId>(
+    categoryGroups[0].id,
   );
   const statusFilteredMods = mods.filter(
     (mod) => !statusFilter || mod.status === statusFilter,
@@ -37,36 +37,34 @@ export function ModList({ mods, statusFilter, onResetStatusFilter }: ModListProp
 
   return (
     <section className="open-build__mod-list" aria-labelledby="mod-list-heading">
-      <div className="open-build__mod-list-heading">
-        <h2 id="mod-list-heading" className="sr-only">
-          Mod Inventory
-        </h2>
-        <p className="open-build__mod-count" aria-live="polite">
-          {filteredMods.length} of {mods.length} parts shown
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setCategoryFilter("all");
-            onResetStatusFilter();
-          }}
-          className="open-build__reset-filters"
-        >
-          Reset Filters
-        </button>
+      <h2 id="mod-list-heading" className="sr-only">
+        Mod Inventory
+      </h2>
+
+      <div className="open-build__status-filters" role="group" aria-label="Filter modifications by status">
+        {([
+          ["Wishlist", "Wish"],
+          ["Ordered", "Ord"],
+          ["Installed", "Inst"],
+        ] as const).map(([value, label]) => {
+          const count = mods.filter((mod) => mod.status === value).length;
+          return (
+            <button
+              key={value}
+              type="button"
+              className="open-build__status-filter"
+              data-status={value}
+              aria-pressed={statusFilter === value}
+              onClick={() => onStatusFilterChange(value)}
+            >
+              <span>{label}</span>
+              <span>({count})</span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="open-build__category-strip" role="group" aria-label="Filter modifications by category">
-        <button
-          type="button"
-          aria-pressed={categoryFilter === "all"}
-          aria-label={`All categories: ${statusFilteredMods.length}`}
-          onClick={() => setCategoryFilter("all")}
-          className="open-build__category-filter"
-        >
-          <span>All</span>
-          <span className="open-build__category-count">{statusFilteredMods.length}</span>
-        </button>
         {categoryGroups.map((group) => (
           <button
             key={group.id}

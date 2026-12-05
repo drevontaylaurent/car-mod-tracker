@@ -58,12 +58,7 @@ export function BuildTimeline({
             ) : (
               <>
                 {metrics && (
-                  <BuildTimelineSummary
-                    phases={phases}
-                    mods={mods}
-                    metrics={metrics}
-                    onAddPhase={openAddPhase}
-                  />
+                  <BuildTimelineSummary metrics={metrics} />
                 )}
                 <ol className="build-timeline__phases" aria-label="Build phases">
                   {phases.map((phase) => {

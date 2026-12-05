@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { BuildHeader } from "@/components/garage/build-header";
-import { BuildStatusPill } from "@/components/garage/build-status-pill";
 import { AddModDialog } from "@/components/mods/add-mod-dialog";
 import { ModList } from "@/components/mods/mod-list";
 import { BuildSummary } from "@/components/mods/build-summary";
@@ -17,11 +16,14 @@ import { BuildTimeline } from "@/components/timeline/build-timeline";
 import type { BuildPhase } from "@/types/build-timeline";
 import type { Mod, ModStatus } from "@/types/database";
 import type { VehicleDiagnostic } from "@/types/diagnostics";
+import type { GarageModSummary } from "@/types/garage";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
 
 interface VehicleBuildWorkspaceProps {
   vehicle: VehicleWithMedia;
+  otherVehicles?: VehicleWithMedia[];
   mods: Mod[];
+  modSummaries?: GarageModSummary[];
   diagnostics: VehicleDiagnostic[] | null;
   diagnosticsError: string | null;
   phases: BuildPhase[] | null;
@@ -30,33 +32,30 @@ interface VehicleBuildWorkspaceProps {
 
 export function VehicleBuildWorkspace({
   vehicle,
+  otherVehicles = [],
   mods,
+  modSummaries = [],
   diagnostics,
   diagnosticsError,
   phases,
   timelineError,
 }: VehicleBuildWorkspaceProps) {
   const [isAddModOpen, setIsAddModOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<ModStatus | null>(null);
+  const [statusFilter, setStatusFilter] = useState<ModStatus>("Wishlist");
   const [activeSection, setActiveSection] =
     useState<ActiveBuildSection>("inventory");
   const vehicleName =
     vehicle.nickname ||
     [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ") ||
     "Vehicle build";
-  const vehicleSpecifications = [
-    vehicle.year?.toString(),
-    vehicle.make,
-    vehicle.model,
-    vehicle.trim,
-  ].filter(Boolean);
   const closeAddMod = useCallback(() => setIsAddModOpen(false), []);
 
   return (
     <>
     <BuildHeader
-      isAddModOpen={isAddModOpen}
-      onAddMod={() => setIsAddModOpen(true)}
+      vehicle={vehicle}
+      otherVehicles={otherVehicles}
+      modSummaries={modSummaries}
     />
     <div className="build-page__container mx-auto px-5 py-6 sm:px-8 sm:py-10">
     <section
@@ -68,29 +67,17 @@ export function VehicleBuildWorkspace({
         <VehicleMediaStage
           vehicleName={vehicleName}
           photoUrl={vehicle.photoUrl}
-        />
-        <div className="open-build__identity">
-          <BuildStatusPill mods={mods} />
-          <h2 className="open-build__title">{vehicleName}</h2>
-          {vehicle.nickname && vehicleSpecifications.length > 0 && (
-            <p className="open-build__specifications">
-              {vehicleSpecifications.join(" ")}
-            </p>
-          )}
+        >
           <VehicleProfilePanel
             vehicle={vehicle}
             diagnostics={diagnostics}
             diagnosticsError={diagnosticsError}
             onOpenDiagnostics={() => setActiveSection("diagnostics")}
           />
-        </div>
+        </VehicleMediaStage>
       </div>
 
-      <BuildSummary
-        mods={mods}
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
-      />
+      <BuildSummary mods={mods} />
 
       <BuildSectionNavigation
         vehicleId={vehicle.id}
@@ -114,7 +101,7 @@ export function VehicleBuildWorkspace({
           <ModList
             mods={mods}
             statusFilter={statusFilter}
-            onResetStatusFilter={() => setStatusFilter(null)}
+            onStatusFilterChange={setStatusFilter}
           />
         </section>
       </section>
@@ -158,6 +145,16 @@ export function VehicleBuildWorkspace({
         />
       )}
     </section>
+      {activeSection === "inventory" && (
+        <button
+          type="button"
+          className="open-build__floating-add"
+          onClick={() => setIsAddModOpen(true)}
+          aria-label="Add modification"
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      )}
     </div>
     </>
   );

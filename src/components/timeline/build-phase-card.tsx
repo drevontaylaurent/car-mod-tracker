@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { getPhaseTitle } from "@/lib/phase-title";
 import { AssignModificationControl } from "@/components/timeline/assign-modification-control";
-import { BuildPhaseManagement } from "@/components/timeline/build-phase-management";
-import { BuildPhaseControls } from "@/components/timeline/build-phase-controls";
+import { EditBuildPhaseForm } from "@/components/timeline/edit-build-phase-form";
 import { PhaseModificationItem } from "@/components/timeline/phase-modification-item";
 import type { BuildPhase } from "@/types/build-timeline";
 import type { Mod } from "@/types/database";
@@ -44,16 +43,40 @@ export function BuildPhaseCard({
   onOpenInventory,
 }: BuildPhaseCardProps) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const displayStatus = metrics.totalModCount === 0
+    ? "planned"
+    : metrics.progressPercent === 100
+      ? "completed"
+      : metrics.progressPercent > 0
+        ? "in_progress"
+        : "planned";
+  const displayStatusLabel = displayStatus === "completed"
+    ? "Completed"
+    : displayStatus === "in_progress"
+      ? "In Progress"
+      : "Planned";
   const bodyId = `phase-body-${phase.id}`;
 
   return (
     <li
       id={`build-phase-${phase.id}`}
       className="build-timeline__phase"
-      data-status={phase.status}
+      data-status={displayStatus}
     >
       <article className="build-timeline__phase-card">
-        <header className="build-timeline__phase-header">
+        <header
+          className="build-timeline__phase-header"
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsEditing(true)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setIsEditing(true);
+            }
+          }}
+        >
           <div className="build-timeline__phase-identity">
             <p className="build-timeline__phase-index">
               PHASE {phase.position + 1} / {phaseIds.length}
@@ -67,11 +90,9 @@ export function BuildPhaseCard({
                 {phase.status === "completed" ? "Total Cost" : "Est. Cost"}
               </span>
             </div>
-            <BuildPhaseManagement
-              vehicleId={vehicleId}
-              phase={phase}
-              phaseIds={phaseIds}
-            />
+            <span className="build-timeline__phase-status" data-status={displayStatus}>
+              {displayStatusLabel}
+            </span>
             <button
               type="button"
               className="build-timeline__toggle"
@@ -89,13 +110,6 @@ export function BuildPhaseCard({
             </button>
           </div>
         </header>
-
-        <BuildPhaseControls
-          vehicleId={vehicleId}
-          phase={phase}
-          installedModCount={metrics.installedModCount}
-          totalModCount={metrics.totalModCount}
-        />
 
         {phase.target_completion_date && (
           <p className="build-timeline__phase-target">
@@ -161,6 +175,13 @@ export function BuildPhaseCard({
           />
         </div>
       </article>
+      {isEditing && (
+        <EditBuildPhaseForm
+          vehicleId={vehicleId}
+          phase={phase}
+          onClose={() => setIsEditing(false)}
+        />
+      )}
     </li>
   );
 }

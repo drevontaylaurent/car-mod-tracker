@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { updateBuildPhase } from "@/actions/build-timeline";
+import { updateBuildPhase, updateBuildPhaseStatus } from "@/actions/build-timeline";
+import { BUILD_PHASE_STATUSES, type BuildPhaseStatus } from "@/types/build-timeline";
 import { SheetDialog } from "@/components/ui/sheet-dialog";
 import type { BuildPhase } from "@/types/build-timeline";
 
@@ -19,6 +20,7 @@ export function EditBuildPhaseForm({
 }: EditBuildPhaseFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [status, setStatus] = useState<BuildPhaseStatus>(phase.status);
   const router = useRouter();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,6 +52,13 @@ export function EditBuildPhaseForm({
         setErrorMessage(result.error);
         return;
       }
+      if (status !== phase.status) {
+        const statusResult = await updateBuildPhaseStatus(vehicleId, phase.id, status);
+        if (!statusResult.success) {
+          setErrorMessage(statusResult.error);
+          return;
+        }
+      }
       router.refresh();
       onClose();
     } catch (error) {
@@ -61,7 +70,7 @@ export function EditBuildPhaseForm({
   }
 
   return (
-    <SheetDialog eyebrow="BUILD TIMELINE" title="Edit Phase" onClose={onClose}>
+    <SheetDialog eyebrow="BUILD TIMELINE" title="Edit Build Phase" onClose={onClose}>
       <form className="build-timeline__phase-form edit-sheet__form" onSubmit={handleSubmit}>
         <label>
           <span>PHASE NAME</span>
@@ -81,6 +90,21 @@ export function EditBuildPhaseForm({
             maxLength={1500}
             defaultValue={phase.description ?? ""}
           />
+        </label>
+        <label>
+          <span>PHASE STATE</span>
+          <select
+            name="status"
+            value={status}
+            onChange={(event) => setStatus(event.currentTarget.value as BuildPhaseStatus)}
+            className="field-control"
+          >
+            {BUILD_PHASE_STATUSES.map((option) => (
+              <option key={option} value={option}>
+                {option === "in_progress" ? "In Progress" : option[0].toUpperCase() + option.slice(1)}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           <span>TARGET COMPLETION <span className="build-timeline__optional">(OPTIONAL)</span></span>

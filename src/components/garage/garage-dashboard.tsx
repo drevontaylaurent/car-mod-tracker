@@ -14,6 +14,7 @@ interface GarageDashboardProps {
   vehicles: VehicleWithMedia[];
   modSummaries?: GarageModSummary[];
   summaryError?: string;
+  initialShowAddVehicle?: boolean;
 }
 
 interface VehicleSelection {
@@ -25,9 +26,10 @@ export function GarageDashboard({
   vehicles,
   modSummaries = [],
   summaryError,
+  initialShowAddVehicle = false,
 }: GarageDashboardProps) {
   const router = useRouter();
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(initialShowAddVehicle);
   const [addVehicleNotice, setAddVehicleNotice] = useState<string | null>(null);
   const [selection, setSelection] = useState<VehicleSelection>({
     vehicleId: vehicles[0]?.id ?? "",

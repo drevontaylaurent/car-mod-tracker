@@ -5,16 +5,21 @@ import { getGarageModSummaries } from "@/actions/mods";
 import { getUserVehicles } from "@/actions/vehicles";
 import { GarageDashboard } from "@/components/garage/garage-dashboard";
 
-export default function GaragePage() {
+export default function GaragePage(props: {
+  searchParams: Promise<{ addVehicle?: string }>;
+}) {
   return (
     <Suspense fallback={<GarageLoading />}>
-      <GarageContent />
+      <GarageContent searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function GarageContent() {
+async function GarageContent(props: {
+  searchParams: Promise<{ addVehicle?: string }>;
+}) {
   await connection();
+  const searchParams = await props.searchParams;
   const [result, summaryResult] = await Promise.all([
     getUserVehicles(),
     getGarageModSummaries(),
@@ -44,6 +49,7 @@ async function GarageContent() {
       vehicles={result.data}
       modSummaries={summaryResult.success ? summaryResult.data : []}
       summaryError={summaryResult.success ? undefined : summaryResult.error}
+      initialShowAddVehicle={searchParams.addVehicle === "1"}
     />
   );
 }

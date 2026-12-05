@@ -75,10 +75,13 @@ export function VehicleSpecsSheet({
       >
         <header className="specs-sheet__header">
           <div>
-            <p className="specs-sheet__eyebrow">Vehicle Profile</p>
+            <p className="specs-sheet__eyebrow">Vehicle Specs &amp; VIN</p>
             <h2 id="specs-sheet-heading" className="specs-sheet__title">
-              Vehicle Specs &amp; VIN
+              {vehicle.nickname || yearMakeModel || "Vehicle"}
             </h2>
+            {vehicle.nickname && (
+              <p className="specs-sheet__subtitle">{yearMakeModel}</p>
+            )}
           </div>
           <button
             type="button"

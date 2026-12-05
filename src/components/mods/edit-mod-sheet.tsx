@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateMod } from "@/actions/mods";
 import { SheetDialog } from "@/components/ui/sheet-dialog";
@@ -20,6 +20,7 @@ interface EditModSheetProps {
 export function EditModSheet({ mod, onClose }: EditModSheetProps) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(updateMod, undefined);
+  const [status, setStatus] = useState(mod.status);
   const isLegacyCategory = !SELECTABLE_MOD_CATEGORIES.some(
     (category) => category === mod.category,
   );
@@ -80,7 +81,12 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
         </label>
         <label className="field-label add-mod__label">
           Status
-          <select name="status" defaultValue={mod.status} className="field-control mt-2">
+          <select
+            name="status"
+            value={status}
+            onChange={(event) => setStatus(event.currentTarget.value as typeof mod.status)}
+            className="field-control mt-2"
+          >
             {MOD_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {status}
@@ -88,15 +94,17 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
             ))}
           </select>
         </label>
-        <label className="field-label add-mod__label add-mod__wide">
-          Install date (optional)
-          <input
-            type="date"
-            name="install_date"
-            defaultValue={mod.install_date ?? ""}
-            className="field-control add-mod__date mt-2"
-          />
-        </label>
+        {status === "Installed" && (
+          <label className="field-label add-mod__label add-mod__wide">
+            Install date
+            <input
+              type="date"
+              name="install_date"
+              defaultValue={mod.install_date ?? ""}
+              className="field-control add-mod__date mt-2"
+            />
+          </label>
+        )}
         <label className="field-label add-mod__label add-mod__wide">
           Purchase URL (optional)
           <input

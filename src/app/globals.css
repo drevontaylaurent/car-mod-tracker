@@ -786,7 +786,7 @@
   .garage-carousel__viewport {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    padding-block: 0.5rem;
+    padding-block: 0.2rem;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
   }
@@ -2374,7 +2374,7 @@
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   }
 
-  .vehicle-visual {
+  .vehicle-panel > .vehicle-visual {
     height: 100%;
     min-height: 28rem;
     aspect-ratio: auto;
@@ -3067,13 +3067,13 @@
     background:
       radial-gradient(circle at 50% 14rem, rgb(201 243 65 / 4%), transparent 20rem),
       var(--background);
-    padding-bottom: 6.75rem;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     color: var(--foreground);
   }
 
   .garage-home-header {
     display: flex;
-    min-height: 5.25rem;
+    min-height: 4.75rem;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
@@ -3124,14 +3124,14 @@
   .garage-hub__content {
     width: min(100%, 48rem);
     margin-inline: auto;
-    padding: 1.5rem 1rem 0;
+    padding: 1rem 1rem 0;
   }
 
   .fleet-telemetry {
     border: 1px solid var(--border-subtle);
     border-radius: 0.85rem;
     background: rgb(255 255 255 / 2.5%);
-    padding: 0.9rem 0.85rem 0.8rem;
+    padding: 0.8rem 0.8rem 0.75rem;
   }
 
   .fleet-telemetry__progress-heading {
@@ -3159,7 +3159,7 @@
   .fleet-telemetry__track {
     height: 0.34rem;
     overflow: hidden;
-    margin-top: 0.75rem;
+    margin-top: 0.6rem;
     border-radius: 999px;
     background: #202524;
   }
@@ -3175,7 +3175,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
-    margin-top: 0.75rem;
+    margin-top: 0.6rem;
   }
 
   .fleet-telemetry__total {
@@ -3220,7 +3220,7 @@
   }
 
   .garage-collection {
-    margin-top: 1.5rem;
+    margin-top: 0.9rem;
   }
 
   .garage-collection__header {
@@ -3228,7 +3228,7 @@
     align-items: end;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.45rem;
   }
 
   .garage-collection__header h1 {
@@ -3274,7 +3274,7 @@
   }
 
   .vehicle-hub-card .vehicle-visual {
-    height: 12rem;
+    height: 11.5rem;
     min-height: 0;
     aspect-ratio: auto;
     border-bottom: 0;
@@ -3345,7 +3345,7 @@
   }
 
   .vehicle-hub-card__content {
-    padding: 0.8rem;
+    padding: 0.75rem;
   }
 
   .vehicle-hub-card__identity {
@@ -3507,7 +3507,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.9rem;
-    margin-top: 0.4rem;
+    margin-top: 0.15rem;
     scroll-margin-bottom: 6.5rem;
   }
 
@@ -3669,11 +3669,11 @@
     }
 
     .fleet-telemetry {
-      padding: 1.35rem;
+      padding: 0.9rem;
     }
 
     .vehicle-hub-card .vehicle-visual {
-      height: 20rem;
+      height: clamp(14rem, 32vw, 17rem);
     }
 
     .garage-home-nav {
@@ -3685,7 +3685,7 @@
   @media (min-width: 1024px) {
     .garage-hub__content {
       width: min(100%, 72rem);
-      padding-top: 2rem;
+      padding-top: 1rem;
     }
 
     .vehicle-hub-card__hero,
@@ -3695,12 +3695,19 @@
 
     .vehicle-hub-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.65fr);
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 0;
+    }
+
+    .vehicle-hub-card__hero,
+    .vehicle-hub-card__visual-link {
+      display: grid;
+      min-height: 16rem;
     }
 
     .vehicle-hub-card .vehicle-visual {
       height: 100%;
-      min-height: 27rem;
+      min-height: 16rem;
     }
 
     .vehicle-hub-card__content {
@@ -3708,7 +3715,7 @@
       flex-direction: column;
       justify-content: center;
       border-left: 1px solid var(--border-subtle);
-      padding: 1.75rem;
+      padding: 1rem;
     }
   }
 
@@ -3733,6 +3740,140 @@
 
     .garage-hub__content {
       padding-inline: 0.75rem;
+    }
+  }
+
+  /* Garage landscape fixes */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .garage-hub {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+
+    .garage-hub__content {
+      padding-top: 0.75rem;
+    }
+
+    .fleet-telemetry {
+      padding: 0.6rem 0.7rem;
+    }
+
+    .fleet-telemetry__progress-heading h2 {
+      font-size: 0.6rem;
+    }
+
+    .fleet-telemetry__progress-heading span {
+      font-size: 0.75rem;
+    }
+
+    .fleet-telemetry__track {
+      margin-top: 0.5rem;
+      height: 0.3rem;
+    }
+
+    .fleet-telemetry__totals {
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .fleet-telemetry__total {
+      padding: 0.5rem 0.6rem;
+    }
+
+    .fleet-telemetry__total p {
+      font-size: 0.55rem;
+    }
+
+    .fleet-telemetry__total strong {
+      font-size: clamp(0.95rem, 4vw, 1.2rem);
+      margin-top: 0.2rem;
+    }
+
+    .garage-collection {
+      margin-top: 0.75rem;
+    }
+
+    .garage-collection__header {
+      margin-bottom: 0.5rem;
+    }
+
+    .garage-collection__header h1 {
+      font-size: clamp(1.3rem, 5vw, 1.7rem);
+    }
+
+    .vehicle-hub-card .vehicle-visual {
+      height: 10rem;
+    }
+
+    .garage-carousel__viewport {
+      padding-block: 0.2rem;
+    }
+
+    .garage-carousel__navigation {
+      gap: 0.6rem;
+      margin-top: 0.15rem;
+    }
+
+    .garage-carousel__arrow {
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: 0.9rem;
+    }
+
+    .garage-carousel__indicator {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+
+    .garage-carousel__indicator[aria-current="true"] {
+      width: 1.5rem;
+    }
+
+    .garage-home-nav {
+      min-height: 3.75rem;
+      gap: 0.2rem;
+      padding: 0.35rem;
+    }
+
+    .garage-home-nav > * {
+      min-height: 3rem;
+      font-size: 0.55rem;
+      gap: 0.3rem;
+    }
+
+    .garage-home-nav button:disabled {
+      gap: 0.1rem;
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 768px) {
+    .garage-hub__content {
+      width: min(100%, 72rem);
+      padding-top: 0.75rem;
+    }
+
+    .vehicle-hub-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+
+    .vehicle-hub-card__hero,
+    .vehicle-hub-card__visual-link {
+      display: grid;
+      min-height: 16rem;
+    }
+
+    .vehicle-hub-card .vehicle-visual {
+      height: 100%;
+      min-height: 16rem;
+    }
+
+    .vehicle-hub-card__content {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 1px solid var(--border-subtle);
+      padding: 1rem;
     }
   }
 
@@ -4279,14 +4420,14 @@
 @layer components {
   .open-build__hero {
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     min-width: 0;
-    gap: 0.875rem;
+    gap: 0.6rem;
     border: 1px solid var(--border-subtle);
     border-radius: 1rem;
     background: var(--surface-primary);
-    padding: 0.875rem;
+    padding: 1rem;
   }
 
   .open-build__visual {
@@ -4296,8 +4437,10 @@
 
   .open-build__visual-frame {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
-    height: 5rem;
+    min-height: clamp(12rem, 43vw, 20rem);
     overflow: hidden;
     border: 1px solid var(--border-strong);
     border-radius: 0.75rem;
@@ -4305,6 +4448,7 @@
   }
 
   .open-build__visual-frame > .vehicle-visual--build {
+    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -4324,7 +4468,20 @@
   }
 
   .open-build__identity {
+    z-index: 2;
+    grid-area: 1 / 1;
+    align-self: end;
     min-width: 0;
+    padding: 3rem 1rem 1rem;
+    background: linear-gradient(to top, rgb(5 8 8 / 96%), rgb(5 8 8 / 65%) 55%, transparent);
+  }
+
+  .open-build__identity .open-build__status-pill {
+    background: rgb(9 12 13 / 88%);
+  }
+
+  .open-build__identity .open-build__specifications {
+    color: #e4e4e7;
   }
 
   .open-build__status-pill {
@@ -4385,7 +4542,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.4rem;
-    margin-top: 0.6rem;
+    margin-top: 0;
   }
 
   .open-build__chip {
@@ -4929,68 +5086,69 @@
     min-height: 3.5rem;
     max-width: 90rem;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin-inline: auto;
     padding: 0.5rem 1.25rem;
+    flex-wrap: wrap;
   }
 
-  .build-header__back {
-    display: grid;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: none;
-    place-items: center;
+  .build-header__garage-button {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.4rem;
     border: 1px solid var(--border-strong);
     border-radius: 0.5rem;
     background: var(--surface-primary);
     color: var(--foreground);
-    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
     text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease;
   }
 
-  .build-header__back:hover {
+  .build-header__garage-button:hover {
     border-color: var(--accent);
     color: var(--accent);
   }
 
-  .build-header__brand {
-    display: flex;
-    min-width: 0;
-    flex: 1;
+  .build-header__garage-label {
+    display: none;
+  }
+
+  .build-header__vehicle-switcher {
+    display: inline-flex;
+    min-height: 2.5rem;
     align-items: center;
-    gap: 0.625rem;
-  }
-
-  .build-header__mark {
-    width: 2rem;
-    height: 2rem;
+    gap: 0.5rem;
+    border: 1px solid var(--border-subtle);
     border-radius: 0.5rem;
-    font-size: 0.7rem;
+    background: var(--surface-primary);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
 
-  .build-header__identity {
-    min-width: 0;
+  .build-header__vehicle-switcher:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-secondary);
   }
 
-  .build-header__name,
-  .build-header__context {
+  .build-header__vehicle-name {
     overflow: hidden;
-    font-family: var(--font-geist-mono), monospace;
     text-overflow: ellipsis;
     white-space: nowrap;
+    max-width: 15rem;
   }
 
-  .build-header__name {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-  }
-
-  .build-header__context {
-    margin-top: 0.2rem;
+  .build-header__switcher-indicator {
+    font-size: 0.6rem;
     color: var(--text-muted);
-    font-size: 0.5625rem;
-    letter-spacing: 0.12em;
+    flex: none;
   }
 
   .build-header__add-mod {
@@ -5010,16 +5168,8 @@
       gap: 0.375rem;
     }
 
-    .build-header__mark {
-      display: none;
-    }
-
-    .build-header__name {
-      letter-spacing: 0.06em;
-    }
-
-    .build-header__context {
-      letter-spacing: 0.04em;
+    .build-header__vehicle-name {
+      max-width: 8rem;
     }
 
     .build-header__add-mod {
@@ -5028,9 +5178,235 @@
     }
   }
 
+  @media (min-width: 480px) {
+    .build-header__garage-label {
+      display: inline;
+    }
+
+    .build-header__vehicle-name {
+      max-width: 20rem;
+    }
+  }
+
   @media (min-width: 640px) {
     .build-header__inner {
       padding-inline: 2rem;
+      flex-wrap: nowrap;
+      gap: 1rem;
+    }
+
+    .build-header__vehicle-switcher {
+      flex: 0 1 auto;
+    }
+
+    .build-header__add-mod {
+      margin-left: auto;
+    }
+  }
+
+  /* Vehicle Switcher Sheet */
+  .vehicle-switcher-sheet__overlay {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgb(0 0 0 / 50%);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .vehicle-switcher-sheet {
+    display: flex;
+    min-height: 0;
+    max-height: 85vh;
+    width: 100%;
+    flex-direction: column;
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--surface-primary);
+  }
+
+  .vehicle-switcher-sheet__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1.25rem;
+    flex: none;
+  }
+
+  .vehicle-switcher-sheet__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .vehicle-switcher-sheet__close {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface-secondary);
+    color: var(--foreground);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .vehicle-switcher-sheet__close:hover {
+    border-color: var(--accent);
+    background: rgb(201 243 65 / 8%);
+  }
+
+  .vehicle-switcher-sheet__content {
+    overflow-y: auto;
+    padding: 0.75rem;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .vehicle-switcher__list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .vehicle-switcher__item {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background: var(--surface-secondary);
+    padding: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .vehicle-switcher__item:hover {
+    border-color: var(--border-strong);
+    background: rgb(255 255 255 / 3%);
+  }
+
+  .vehicle-switcher__item--active {
+    border-color: var(--accent);
+    background: rgb(201 243 65 / 8%);
+  }
+
+  .vehicle-switcher__thumbnail {
+    position: relative;
+    width: 5rem;
+    height: 4rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: var(--surface-inset);
+    flex: none;
+  }
+
+  .vehicle-switcher__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vehicle-switcher__content {
+    min-width: 0;
+  }
+
+  .vehicle-switcher__name {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .vehicle-switcher__specs {
+    margin-top: 0.25rem;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vehicle-switcher__progress {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  .vehicle-switcher__progress-bar {
+    display: block;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 8%);
+    overflow: hidden;
+  }
+
+  .vehicle-switcher__progress-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 300ms ease;
+  }
+
+  .vehicle-switcher__progress-text {
+    color: var(--text-muted);
+    font-size: 0.65rem;
+  }
+
+  .vehicle-switcher__indicator {
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .vehicle-switcher__empty {
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  .vehicle-switcher__empty-message {
+    margin-top: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .vehicle-switcher-sheet__footer {
+    display: grid;
+    gap: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    padding: 1rem;
+    flex: none;
+  }
+
+  .vehicle-switcher-sheet__action {
+    min-height: 2.75rem;
+  }
+
+  @media (min-width: 480px) {
+    .vehicle-switcher-sheet {
+      max-height: 70vh;
+      width: auto;
+      max-width: 420px;
+      border-radius: 1rem;
+      margin: auto;
+    }
+
+    .vehicle-switcher-sheet__overlay {
+      align-items: center;
+      justify-content: center;
     }
   }
 
@@ -7183,29 +7559,12 @@ button.open-build__diagnostic-severity:disabled {
 
   @media (min-width: 640px) {
     .open-build__hero {
-      grid-template-columns: 9rem minmax(0, 1fr);
-      gap: 1.5rem;
-      padding: 1.25rem;
-    }
-
-    .open-build__visual-frame {
-      height: 7rem;
-    }
-
-    .open-build__profile {
-      margin-top: 0.75rem;
+      gap: 0.6rem;
+      padding: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
-    .open-build__hero {
-      grid-template-columns: 14rem minmax(0, 1fr);
-    }
-
-    .open-build__visual-frame {
-      height: 10rem;
-    }
-
     .open-build__telemetry {
       gap: 1rem;
       margin-top: 1.25rem;
@@ -7231,7 +7590,41 @@ button.open-build__diagnostic-severity:disabled {
       padding-inline: 0.75rem;
     }
   }
+
+  /* Landscape orientation fixes for iPad and tablets */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .open-build__hero {
+      gap: 0.6rem;
+      padding: 0.75rem;
+    }
+
+    .open-build__visual-frame {
+      min-height: clamp(12rem, 40vh, 16rem);
+    }
+
+    .open-build__title {
+      font-size: clamp(0.9rem, 3vw, 1.4rem);
+      margin-top: 0.25rem;
+    }
+
+    .open-build__specifications {
+      font-size: 0.75rem;
+      margin-top: 0.2rem;
+    }
+
+    .open-build__profile {
+      gap: 0.3rem;
+    }
+
+    .open-build__chip {
+      min-height: 32px;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.65rem;
+    }
+  }
+
 }
+
 
 .action-menu__trigger {
   display: inline-flex;
@@ -8303,5 +8696,856 @@ button.open-build__diagnostic-severity:disabled {
         margin-right: auto;
       }
     }
+  }
+}
+
+/* Final Open Build mockup presentation overrides */
+.build-page__container {
+  max-width: 78rem;
+}
+
+.build-header {
+  border-bottom: 0;
+  background: rgb(13 16 19 / 96%);
+}
+
+.build-header__inner {
+  min-height: 4.25rem;
+  flex-wrap: nowrap;
+}
+
+.build-header__garage-button,
+.build-header__vehicle-switcher {
+  border: 0;
+  background: transparent;
+}
+
+.build-header__vehicle-switcher {
+  margin-left: auto;
+  max-width: 70%;
+  font-family: var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+}
+
+.build-header__vehicle-name {
+  max-width: 18rem;
+}
+
+.open-build__hero {
+  display: block;
+}
+
+.open-build__visual-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 34rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--surface-inset);
+}
+
+.open-build__visual-frame::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 7.5rem;
+  background: linear-gradient(180deg, transparent, rgb(4 6 8 / 82%));
+  content: "";
+  pointer-events: none;
+}
+
+.open-build__profile {
+  position: absolute;
+  z-index: 3;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.open-build__chip {
+  min-height: 44px;
+  border: 0;
+  background: rgb(10 12 14 / 78%);
+  backdrop-filter: blur(8px);
+  color: white;
+}
+
+.open-build__telemetry {
+  margin-top: 1.25rem;
+  padding: 1.25rem 0 0;
+  border: 0;
+  background: transparent;
+}
+
+.open-build__telemetry-primary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.open-build__progress-heading {
+  grid-column: 1 / -1;
+}
+
+.open-build__progress-heading .technical-label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.open-build__progress-percent {
+  font-size: 1.35rem;
+}
+
+.open-build__progress-track {
+  height: 0.45rem;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+}
+
+.open-build__costs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: 1 / -1;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.open-build__costs > div {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.open-build__costs > div + div {
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 1.25rem;
+}
+
+.open-build__cost {
+  font-size: clamp(1.8rem, 7vw, 2.7rem);
+}
+
+.open-build__navigation {
+  height: 4.25rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--surface-primary);
+  padding: 0.35rem;
+}
+
+.open-build__nav-item {
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.open-build__nav-item[aria-selected="true"] {
+  background: var(--surface-secondary);
+  color: white;
+}
+
+.open-build__status-filters,
+.open-build__category-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.open-build__status-filter,
+.open-build__category-filter {
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.open-build__status-filter[aria-pressed="true"] {
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
+}
+
+.open-build__category-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 0;
+  overflow-x: hidden;
+}
+
+.open-build__category-filter {
+  min-height: 3.25rem;
+  font-size: 0.82rem;
+}
+
+.open-build__category-filter[aria-pressed="true"] {
+  color: white;
+}
+
+.open-build__category-count {
+  display: none;
+}
+
+.open-build__mod-row {
+  position: relative;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "thumb content status"
+    "thumb content buy";
+  min-height: 7.5rem;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--surface-primary);
+  cursor: pointer;
+}
+
+.open-build__mod-row[data-status="Ordered"] {
+  border-color: color-mix(in srgb, var(--status-warning) 55%, var(--border-subtle));
+}
+
+.open-build__mod-row[data-status="Installed"] {
+  border-color: color-mix(in srgb, var(--status-success) 55%, var(--border-subtle));
+}
+
+.open-build__mod-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.open-build__part-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+.open-build__part-name {
+  overflow-wrap: anywhere;
+  font-size: clamp(0.82rem, 3.3vw, 1.05rem);
+}
+
+.open-build__part-metadata {
+  display: flex;
+  margin-top: 0.35rem;
+  color: var(--status-warning);
+}
+
+.open-build__part-tag {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.12rem 0.45rem;
+  color: var(--status-warning);
+  font-size: 0.66rem;
+}
+
+.open-build__part-cost {
+  margin-top: 0.45rem;
+  color: var(--status-warning);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.open-build__mod-status {
+  grid-area: status;
+  align-self: start;
+  justify-self: end;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.open-build__mod-status[data-status="Ordered"] {
+  border-color: var(--status-warning);
+  color: var(--status-warning);
+}
+
+.open-build__mod-status[data-status="Installed"] {
+  border-color: var(--status-success);
+  color: var(--status-success);
+}
+
+.open-build__buy {
+  grid-area: buy;
+  align-self: end;
+  justify-self: end;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.open-build__floating-add {
+  position: fixed;
+  z-index: 30;
+  right: max(1.25rem, calc((100vw - 78rem) / 2 + 1.25rem));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 4.25rem;
+  height: 4.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #080a04;
+  box-shadow: 0 0.75rem 2rem rgb(201 243 65 / 18%);
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.open-build__diagnostic-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.open-build__diagnostic-filter {
+  min-height: 3.5rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.open-build__diagnostic-filter[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.open-build__diagnostic-row {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--surface-primary);
+  cursor: pointer;
+}
+
+.open-build__diagnostic-code {
+  color: var(--status-warning);
+  font-size: 1.05rem;
+}
+
+.open-build__diagnostic-fixed-date {
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+}
+
+.open-build__diagnostic-severity {
+  pointer-events: auto;
+}
+
+.build-timeline__summary {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.build-timeline__summary-header {
+  justify-content: space-between;
+}
+
+.build-timeline__summary-header h3 {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.build-timeline__summary-progress-copy {
+  justify-content: space-between;
+}
+
+.build-timeline__summary-progress-copy > strong {
+  order: 2;
+  color: white;
+  font-size: 1.8rem;
+}
+
+.build-timeline__summary-progress-track,
+.build-timeline__summary-progress-copy > span,
+.build-timeline__investment-breakdown,
+.build-timeline__phase-navigation,
+.build-timeline__history {
+  display: none;
+}
+
+.build-timeline__phases::before {
+  background: var(--accent);
+}
+
+.build-timeline__phase::before {
+  border-color: var(--accent);
+  background: var(--background);
+}
+
+.build-timeline__phase[data-status="completed"]::before {
+  background: var(--status-success);
+  border-color: var(--status-success);
+}
+
+.build-timeline__phase-card {
+  border-radius: 0.75rem;
+}
+
+.build-timeline__phase-header {
+  cursor: pointer;
+}
+
+.build-timeline__phase-status {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+
+.build-timeline__phase-status[data-status="completed"] {
+  border-color: var(--status-success);
+  color: var(--status-success);
+}
+
+.build-timeline__phase-status[data-status="in_progress"] {
+  border-color: var(--status-warning);
+  color: var(--status-warning);
+}
+
+.build-timeline__phase-header-actions {
+  align-items: flex-end;
+}
+
+.build-timeline__edit-phase,
+.build-timeline__phase-header-actions .action-menu,
+.build-timeline__phase-meta,
+.build-timeline__phase-progress-caption,
+.build-timeline__toggle,
+.build-timeline__phase-description,
+.build-timeline__assigned-heading,
+.build-timeline__inventory-link,
+.build-timeline__unassign,
+.build-timeline__mod-actions {
+  display: none;
+}
+
+.build-timeline__mod {
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  cursor: pointer;
+}
+
+.build-timeline__mod-marker,
+.build-timeline__mod-image {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  color: var(--status-success);
+}
+
+.build-timeline__mod-status {
+  display: none;
+}
+
+.specs-sheet__eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.specs-sheet__subtitle {
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.vehicle-switcher-sheet__overlay {
+  align-items: flex-start;
+  justify-content: flex-end;
+  background: rgb(0 0 0 / 35%);
+  padding: 5.25rem 1rem 1rem;
+}
+
+.vehicle-switcher-sheet {
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  margin: 0;
+  background: rgb(18 21 24 / 98%);
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 45%);
+}
+
+.vehicle-switcher-sheet__header {
+  border-bottom: 0;
+  padding: 0.75rem;
+}
+
+.vehicle-switcher-sheet__content {
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.vehicle-switcher__item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 0;
+  background: transparent;
+  padding: 0.65rem;
+}
+
+.vehicle-switcher__item--active {
+  border: 1px solid var(--accent);
+  background: rgb(201 243 65 / 8%);
+}
+
+.vehicle-switcher__thumbnail,
+.vehicle-switcher__progress {
+  display: none;
+}
+
+.vehicle-switcher-sheet__footer {
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 480px) {
+  .build-page__container {
+    padding-inline: 0.75rem;
+  }
+
+  .build-header__inner {
+    min-height: 3.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .build-header__garage-label {
+    display: none;
+  }
+
+  .build-header__vehicle-switcher {
+    max-width: 75%;
+  }
+
+  .build-header__vehicle-name {
+    max-width: 12.5rem;
+  }
+
+  .open-build__visual-frame {
+    aspect-ratio: 1.45 / 1;
+  }
+
+  .open-build__profile {
+    right: 0.65rem;
+    bottom: 0.65rem;
+    left: 0.65rem;
+  }
+
+  .open-build__chip {
+    max-width: calc(50% - 0.25rem);
+    min-width: 0;
+    padding-inline: 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .open-build__telemetry-primary {
+    display: block;
+  }
+
+  .open-build__cost {
+    font-size: 1.65rem;
+  }
+
+  .open-build__navigation {
+    width: 100%;
+  }
+
+  .open-build__nav-item {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.72rem;
+  }
+
+  .open-build__mod-row {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    min-height: 7.25rem;
+  }
+
+  .open-build__mod-status {
+    font-size: 0.62rem;
+  }
+
+  .open-build__floating-add {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .vehicle-switcher-sheet__overlay {
+    padding: 4.75rem 0.75rem 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .open-build__visual-frame {
+    aspect-ratio: 16 / 8.2;
+  }
+
+  .open-build__cost {
+    font-size: 2.35rem;
+  }
+
+  .open-build__mod-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .open-build__visual-frame {
+    max-height: 38rem;
+  }
+
+  .open-build__profile {
+    right: 1.25rem;
+    left: 1.25rem;
+  }
+}
+
+/* Screenshot correction: clean hero and status-specific card presentation */
+.open-build__visual-frame {
+  border-radius: 0.75rem;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.open-build__profile {
+  right: 0.85rem;
+  left: 0.85rem;
+  justify-content: space-between;
+}
+
+.open-build__specs-trigger {
+  margin-right: auto;
+}
+
+.open-build__obd-chip {
+  margin-left: auto;
+}
+
+.open-build__chip,
+.open-build__nav-item,
+.open-build__status-filter,
+.open-build__category-filter,
+.open-build__mod-row,
+.open-build__diagnostic-row,
+.build-timeline__phase-card,
+.build-header__vehicle-switcher,
+.vehicle-switcher-sheet,
+.button-primary,
+.button-secondary {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.open-build__chip,
+.open-build__nav-item,
+.open-build__status-filter,
+.open-build__category-filter,
+.open-build__mod-status,
+.open-build__diagnostic-severity,
+.build-timeline__phase-status,
+.open-build__cost,
+.open-build__progress-percent {
+  letter-spacing: 0;
+}
+
+.open-build__status-filter {
+  font-size: 0.9rem;
+}
+
+.open-build__status-filter[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.open-build__status-filter[aria-pressed="true"] span {
+  color: inherit;
+}
+
+.open-build__status-filter:not([aria-pressed="true"]),
+.open-build__status-filter:not([aria-pressed="true"]) span,
+.open-build__category-filter,
+.open-build__category-filter span {
+  color: var(--text-muted);
+}
+
+.open-build__category-filter[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.open-build__mod-row {
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  min-height: 7.25rem;
+  border-radius: 0.75rem;
+  background: #16191d;
+  border-color: #4a4f55;
+}
+
+.open-build__mod-row[data-status="Wishlist"] {
+  border-color: #464b50;
+}
+
+.open-build__mod-row[data-status="Ordered"] {
+  border-color: #d89a32;
+}
+
+.open-build__mod-row[data-status="Installed"] {
+  border-color: var(--accent);
+}
+
+.open-build__part-name {
+  color: #f7f8fa;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.open-build__part-metadata {
+  color: var(--text-muted);
+}
+
+.open-build__part-brand {
+  color: var(--text-secondary);
+}
+
+.open-build__part-tag {
+  border-color: #444a50;
+  color: #c7ccd2;
+  background: #20242a;
+}
+
+.open-build__part-cost {
+  color: #f4f5f7;
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+
+.open-build__mod-row[data-status="Ordered"] .open-build__part-cost {
+  color: #f4b84c;
+}
+
+.open-build__mod-row[data-status="Installed"] .open-build__part-cost {
+  color: var(--accent);
+}
+
+.open-build__mod-status {
+  border-color: #555b61;
+  color: #c9cdd2;
+  background: #20242a;
+}
+
+.open-build__mod-status[data-status="Ordered"] {
+  border-color: #d89a32;
+  color: #f4b84c;
+  background: rgb(216 154 50 / 8%);
+}
+
+.open-build__mod-status[data-status="Installed"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgb(201 243 65 / 7%);
+}
+
+.open-build__mod-row[data-status="Installed"] .open-build__part-extra {
+  grid-area: extra;
+  align-self: end;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+}
+
+.open-build__buy {
+  min-width: 44px;
+  min-height: 44px;
+  color: #8d949a;
+  border: 0;
+  background: transparent;
+}
+
+.open-build__buy:hover,
+.open-build__buy:focus-visible {
+  color: var(--foreground);
+}
+
+.open-build__mod-row[data-status="Installed"] .open-build__buy {
+  color: var(--accent);
+}
+
+.open-build__diagnostic-code,
+.open-build__diagnostic-notes,
+.open-build__diagnostic-status-text {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.open-build__diagnostic-code {
+  color: #f2b84b;
+}
+
+.open-build__diagnostic-row {
+  cursor: pointer;
+}
+
+.build-timeline__phase-identity h3,
+.build-timeline__mod-name-price strong,
+.build-timeline__phase-status {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+@media (max-width: 480px) {
+  .open-build__profile {
+    right: 0.65rem;
+    left: 0.65rem;
+  }
+
+  .open-build__chip {
+    max-width: calc(50% - 0.35rem);
+  }
+
+  .open-build__mod-row {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  }
+
+  .open-build__part-name {
+    font-size: 0.82rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .open-build__visual {
+    max-width: 78rem;
+  }
+
+  .open-build__visual-frame {
+    max-height: 38rem;
+  }
+
+  .open-build__mod-row {
+    min-height: 8rem;
   }
 }

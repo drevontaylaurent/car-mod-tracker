@@ -17,14 +17,8 @@ export function DiagnosticTrackerHeader({
   return (
     <>
       <header className="open-build__diagnostic-heading">
-        <span className="open-build__diagnostic-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path d="M13.5 2 5 13.5h5.5L9.5 22 19 9.5h-5.8z" />
-          </svg>
-        </span>
         <div className="open-build__diagnostic-title">
-          <h2 id="diagnostic-tracker-heading">OBD-II Diagnostic Tracker</h2>
-          <p>Manual records for this vehicle</p>
+          <h2 id="diagnostic-tracker-heading" className="sr-only">OBD-II Diagnostic Tracker</h2>
         </div>
         {canAdd && (
           <button
