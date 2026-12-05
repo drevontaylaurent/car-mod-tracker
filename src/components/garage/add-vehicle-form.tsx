@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { uploadVehiclePhoto } from "@/actions/vehicle-media";
 import { createVehicle } from "@/actions/vehicles";
 import { VehicleVisual } from "@/components/garage/vehicle-visual";
@@ -11,10 +10,7 @@ import {
   MAX_VEHICLE_PHOTO_BYTES,
   VEHICLE_PHOTO_MIME_TYPES,
 } from "@/lib/vehicle-media-constants";
-import type { ActionResult } from "@/types/actions";
-import type { VehiclePhotoActionData } from "@/types/vehicle-media";
-
-type PhotoUploadState = ActionResult<VehiclePhotoActionData> | undefined;
+import { processImageForUpload } from "@/lib/image-compression";
 
 const photoAccept = VEHICLE_PHOTO_MIME_TYPES.join(",");
 
@@ -40,6 +36,8 @@ interface AddVehicleFormProps {
   onTrimChange: (value: string) => void;
   onNicknameChange: (value: string) => void;
   onDecode: () => void;
+  onBusyChange: (busy: boolean) => void;
+  onSuccess: (vehicleId: string, notice?: string) => void;
 }
 
 export function AddVehicleForm({
@@ -64,47 +62,71 @@ export function AddVehicleForm({
   onTrimChange,
   onNicknameChange,
   onDecode,
+  onBusyChange,
+  onSuccess,
 }: AddVehicleFormProps) {
-  const router = useRouter();
-  const [state, formAction, isPending] = useActionState(
-    createVehicle,
-    undefined,
-  );
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [photoFileError, setPhotoFileError] = useState<string | null>(null);
-  const [photoState, setPhotoState] = useState<PhotoUploadState>();
-  const [isUploadingPhoto, startPhotoUpload] = useTransition();
-  const uploadedVehicleIdRef = useRef<string | null>(null);
-  const canSave =
-    (mode === "manual" || showVehicleDetails) && !photoFileError;
-  const vehicleCreated = state?.success === true;
-  const busy = isPending || isUploadingPhoto;
+  const [isProcessingPhoto, setIsProcessingPhoto] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const [state, formAction, isPending] = useActionState(
+    async (previousState: Awaited<ReturnType<typeof createVehicle>> | undefined, formData: FormData) => {
+      try {
+        const result = await createVehicle(previousState, formData);
+        if (!result.success) return result;
 
+        let notice: string | undefined;
+        if (selectedPhoto) {
+          setIsUploadingPhoto(true);
+          const photoFormData = new FormData();
+          photoFormData.set("vehicleId", result.data.id);
+          photoFormData.set("photo", selectedPhoto);
+          try {
+            const photoResult = await uploadVehiclePhoto(undefined, photoFormData);
+            notice = photoResult.success
+              ? photoResult.data.notice
+              : `Vehicle added, but its photo was not uploaded: ${photoResult.error} You can add a photo later from the vehicle media controls.`;
+          } catch (error) {
+            console.error("Vehicle photo upload failed.", error);
+            notice = "Vehicle added, but its photo could not be uploaded. You can add a photo later from the vehicle media controls.";
+          }
+        }
+
+        onSuccess(result.data.id, notice);
+        return result;
+      } catch (error) {
+        console.error("Vehicle creation request failed.", error);
+        return { success: false as const, error: "Could not add this vehicle. Please check your garage before trying again." };
+      } finally {
+        setIsUploadingPhoto(false);
+        onBusyChange(false);
+      }
+    },
+    undefined,
+  );
+
+  // Vehicle can be saved if it's valid, regardless of photo state
+  const canSave = (mode === "manual" || showVehicleDetails);
+  const vehicleCreated = state?.success === true;
+  // Form is busy if creating vehicle or uploading/processing photo
+  const busy = isPending || isUploadingPhoto || isProcessingPhoto;
+
+  // Cleanup preview URLs on unmount
   useEffect(() => {
     return () => {
-      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     };
-  }, [photoPreviewUrl]);
+  }, []);
 
-  useEffect(() => {
-    if (!state?.success || !selectedPhoto) return;
-    if (uploadedVehicleIdRef.current === state.data.id) return;
-
-    uploadedVehicleIdRef.current = state.data.id;
-    const photoFormData = new FormData();
-    photoFormData.set("vehicleId", state.data.id);
-    photoFormData.set("photo", selectedPhoto);
-    startPhotoUpload(async () => {
-      const result = await uploadVehiclePhoto(undefined, photoFormData);
-      setPhotoState(result);
-      if (result.success) router.refresh();
-    });
-  }, [router, selectedPhoto, state]);
-
-  function handlePhotoChange(file: File | undefined) {
-    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-    setPhotoState(undefined);
+  async function handlePhotoChange(file: File | undefined) {
+    // Clean up old preview URL
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
 
     if (!file) {
       setSelectedPhoto(null);
@@ -113,6 +135,7 @@ export function AddVehicleForm({
       return;
     }
 
+    // Validate MIME type
     if (
       !VEHICLE_PHOTO_MIME_TYPES.some((mimeType) => mimeType === file.type)
     ) {
@@ -122,16 +145,67 @@ export function AddVehicleForm({
       return;
     }
 
-    if (file.size > MAX_VEHICLE_PHOTO_BYTES) {
+    // Start processing
+    onBusyChange(true);
+    setIsProcessingPhoto(true);
+    setPhotoFileError(null);
+
+    try {
+      // Process image: compress if needed, preserve if small enough
+      const processedFile = await processImageForUpload(
+        file,
+        MAX_VEHICLE_PHOTO_BYTES,
+      );
+
+      // If processing resulted in a file larger than the limit, reject it
+      if (processedFile.size > MAX_VEHICLE_PHOTO_BYTES) {
+        setSelectedPhoto(null);
+        setPhotoPreviewUrl(null);
+        setPhotoFileError(
+          "We couldn't prepare that photo. Choose another one, remove it, or continue without a photo.",
+        );
+        setIsProcessingPhoto(false);
+        return;
+      }
+
+      // Successfully processed; create preview and store file
+      const preview = URL.createObjectURL(processedFile);
+      previewUrlRef.current = preview;
+      setSelectedPhoto(processedFile);
+      setPhotoPreviewUrl(preview);
+      setPhotoFileError(null);
+    } catch (error) {
+      console.error("Photo processing error", error);
       setSelectedPhoto(null);
       setPhotoPreviewUrl(null);
-      setPhotoFileError("Vehicle photos must be 4 MB or smaller.");
-      return;
+      setPhotoFileError(
+        "We couldn't prepare that photo. Choose another one, remove it, or continue without a photo.",
+      );
+    } finally {
+      setIsProcessingPhoto(false);
+      onBusyChange(false);
+    }
+  }
+
+  function handleRemovePhoto() {
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
 
-    setSelectedPhoto(file);
-    setPhotoPreviewUrl(URL.createObjectURL(file));
+    // Clear photo state only
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setSelectedPhoto(null);
+    setPhotoPreviewUrl(null);
     setPhotoFileError(null);
+  }
+
+  function handleChangePhoto() {
+    // Open file picker again to replace photo
+    fileInputRef.current?.click();
   }
 
   return (
@@ -155,7 +229,7 @@ export function AddVehicleForm({
         </button>
       </div>
 
-      <form action={formAction} className="mt-5">
+      <form action={formAction} onSubmit={() => onBusyChange(true)} className="mt-5">
         <input type="hidden" name="entryMode" value={mode} />
         <VehicleFields
           mode={mode}
@@ -204,36 +278,50 @@ export function AddVehicleForm({
             </div>
           )}
 
-          <label htmlFor="add-vehicle-photo-file" className="field-label">
-            Choose a photo
-          </label>
-          <input
-            id="add-vehicle-photo-file"
-            name="photo"
-            type="file"
-            accept={photoAccept}
-            disabled={busy || vehicleCreated}
-            aria-describedby="add-vehicle-photo-format"
-            onChange={(event) =>
-              handlePhotoChange(event.currentTarget.files?.[0])
-            }
-            className="field-control vehicle-photo-manager__file"
-          />
-          {selectedPhoto && (
-            <button
-              type="button"
-              onClick={() => {
-                const input = document.getElementById(
-                  "add-vehicle-photo-file",
-                ) as HTMLInputElement | null;
-                if (input) input.value = "";
-                handlePhotoChange(undefined);
-              }}
-              disabled={busy || vehicleCreated}
-              className="button-ghost add-vehicle-photo__remove"
-            >
-              Remove selected photo
-            </button>
+          {!selectedPhoto ? (
+            <>
+              <label htmlFor="add-vehicle-photo-file" className="field-label">
+                Choose a photo
+              </label>
+              <input
+                ref={fileInputRef}
+                id="add-vehicle-photo-file"
+                name="photo"
+                type="file"
+                accept={photoAccept}
+                disabled={busy || vehicleCreated}
+                aria-describedby="add-vehicle-photo-format"
+                onChange={(event) =>
+                  handlePhotoChange(event.currentTarget.files?.[0])
+                }
+                className="field-control vehicle-photo-manager__file"
+              />
+            </>
+          ) : (
+            <div className="vehicle-photo-manager__actions">
+              <button
+                type="button"
+                onClick={handleChangePhoto}
+                disabled={busy || vehicleCreated}
+                className="button-secondary"
+              >
+                Change photo
+              </button>
+              <button
+                type="button"
+                onClick={handleRemovePhoto}
+                disabled={busy || vehicleCreated}
+                className="button-ghost"
+              >
+                Remove photo
+              </button>
+            </div>
+          )}
+
+          {isProcessingPhoto && (
+            <p role="status" className="state-message">
+              Processing photo...
+            </p>
           )}
           {photoFileError && (
             <p role="alert" className="state-message" data-tone="error">
@@ -247,25 +335,9 @@ export function AddVehicleForm({
             {state.error}
           </p>
         )}
-        {state?.success && !selectedPhoto && (
-          <p role="status" className="state-message mt-4" data-tone="success">
-            Vehicle added to your garage.
-          </p>
-        )}
-        {state?.success && selectedPhoto && isUploadingPhoto && (
+        {isUploadingPhoto && (
           <p role="status" className="state-message mt-4">
             Vehicle added. Uploading its photo...
-          </p>
-        )}
-        {state?.success && photoState?.success && (
-          <p role="status" className="state-message mt-4" data-tone="success">
-            Vehicle and photo added to your garage.
-          </p>
-        )}
-        {state?.success && photoState && !photoState.success && (
-          <p role="alert" className="state-message mt-4" data-tone="error">
-            Vehicle added, but its photo was not uploaded: {photoState.error} You
-            can add or change the photo later from the vehicle media controls.
           </p>
         )}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -282,10 +354,10 @@ export function AddVehicleForm({
             disabled={busy || !canSave || vehicleCreated}
             className="button-primary"
           >
-            {isPending
-              ? "Adding vehicle..."
-              : isUploadingPhoto
-                ? "Uploading photo..."
+            {isUploadingPhoto
+              ? "Uploading photo..."
+              : isPending
+                ? "Adding vehicle..."
                 : vehicleCreated
                   ? "Vehicle added"
                   : "Save vehicle"}
