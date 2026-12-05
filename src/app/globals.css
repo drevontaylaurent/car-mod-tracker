@@ -159,6 +159,8 @@
   .field-control {
     display: block;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 44px;
     border: 1px solid var(--border-strong);
     border-radius: 0.5rem;
@@ -301,6 +303,7 @@
   }
 
   .state-message {
+    overflow-wrap: anywhere;
     border: 1px solid var(--border-subtle);
     border-radius: 0.5rem;
     padding: 0.75rem 1rem;
@@ -1318,6 +1321,7 @@
 
   .add-mod__sheet {
     width: 100%;
+    min-width: 0;
     max-width: 40rem;
     max-height: 94dvh;
     overflow-x: hidden;
@@ -1437,6 +1441,7 @@
 
 .unified-add {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   margin-top: 1rem;
 }
@@ -1674,6 +1679,7 @@
 
 .unified-entry {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -1725,6 +1731,7 @@
 
 .unified-entry__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
@@ -1926,6 +1933,7 @@
 
 .unified-review {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -1960,6 +1968,7 @@
 
 .unified-review__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
 }
 
@@ -2019,6 +2028,7 @@
 
 .unified-review__card p {
   margin-top: 0.25rem;
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
   font-size: 0.7rem;
 }
@@ -2075,11 +2085,13 @@
 
 .screenshot-import {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
 .screenshot-import__files {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
 }
 
@@ -2764,7 +2776,9 @@
   .profile-sheet {
     display: grid;
     width: min(100%, 34rem);
-    max-height: calc(100dvh - 1.5rem);
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100dvh - 0.75rem - max(0.75rem, env(safe-area-inset-bottom)));
     overflow-y: auto;
     gap: 1rem;
     border: 1px solid var(--border-strong);
@@ -3500,6 +3514,8 @@
   .garage-carousel__indicators {
     display: flex;
     min-height: 2.75rem;
+    min-width: 0;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
@@ -3911,6 +3927,7 @@
   .login-hero__eyebrow,
   .login-auth-panel__eyebrow {
     color: var(--accent);
+    overflow-wrap: anywhere;
     font-family: var(--font-geist-mono), monospace;
     font-size: 0.65rem;
     font-weight: 650;
@@ -4455,8 +4472,10 @@
   .specs-sheet {
     display: grid;
     width: 100%;
+    min-width: 0;
     max-width: 32rem;
     max-height: 92dvh;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     overflow-y: auto;
     border: 1px solid var(--border-subtle);
@@ -7701,6 +7720,7 @@ button.open-build__diagnostic-severity:disabled {
   display: grid;
   min-width: 0;
   gap: 0.12rem;
+  overflow-wrap: anywhere;
 }
 
 .build-timeline__phase-navigation-name small {
@@ -8231,5 +8251,57 @@ button.open-build__diagnostic-severity:disabled {
 
   .build-timeline__investment-breakdown > div {
     padding-inline: 0.45rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .open-build__category-strip,
+  .build-timeline__phase-navigation {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .build-timeline__phase-navigation a {
+    max-width: 100%;
+    min-width: min(9.5rem, 100%);
+    flex: 1 1 9.5rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .add-mod__sheet,
+  .specs-sheet {
+    max-height: min(92dvh, calc(100dvh - 2rem));
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (any-pointer: coarse) {
+    .field-control:not([type="file"]),
+    .open-build__diagnostic-field :is(input, select),
+    .open-build__diagnostic-controls select,
+    .build-timeline__phase-form :is(input, textarea, select),
+    .build-timeline__mod-search input,
+    .build-timeline__mod-actions select,
+    .build-timeline__phase-meta select,
+    .open-build__status-select {
+      font-size: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .open-build__mod-row {
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+        grid-template-areas:
+          "thumb name"
+          "thumb meta"
+          "price price"
+          "controls controls"
+          "extra extra";
+      }
+
+      .open-build__part-price .open-build__part-cost {
+        margin-right: auto;
+      }
+    }
   }
 }

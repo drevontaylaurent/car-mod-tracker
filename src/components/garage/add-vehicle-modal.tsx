@@ -78,7 +78,7 @@ export function AddVehicleModal({ onClose, onSuccess }: AddVehicleModalProps) {
         aria-modal="true"
         aria-labelledby="add-vehicle-heading"
         aria-describedby="add-vehicle-description"
-        className="surface-primary max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-7"
+        className="surface-primary max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-2xl overflow-y-auto p-5 sm:p-7"
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>

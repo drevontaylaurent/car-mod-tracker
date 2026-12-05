@@ -92,7 +92,7 @@ export function VinBarcodeScanner({
         aria-modal="true"
         aria-labelledby="vin-barcode-scanner-title"
         aria-describedby="vin-barcode-scanner-description"
-        className="surface-primary max-h-[92vh] w-full max-w-xl min-w-0 overflow-y-auto rounded-t-xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:rounded-xl sm:p-6"
+        className="surface-primary max-h-[calc(100dvh-1.5rem)] w-full max-w-xl min-w-0 overflow-y-auto rounded-t-xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl sm:p-6"
       >
         <p className="technical-label text-accent">Vehicle intake / VIN</p>
         <h2
