@@ -8,10 +8,12 @@ import type { VehicleEntryMode } from "@/components/garage/vehicle-fields";
 
 interface AddVehicleModalProps {
   onClose: () => void;
+  onSuccess: (vehicleId: string, notice?: string) => void;
 }
 
-export function AddVehicleModal({ onClose }: AddVehicleModalProps) {
+export function AddVehicleModal({ onClose, onSuccess }: AddVehicleModalProps) {
   const [mode, setMode] = useState<VehicleEntryMode | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const [vin, setVin] = useState("");
   const [year, setYear] = useState("");
   const [make, setMake] = useState("");
@@ -98,6 +100,7 @@ export function AddVehicleModal({ onClose }: AddVehicleModalProps) {
           <button
             type="button"
             onClick={onClose}
+            disabled={isBusy}
             aria-label="Cancel adding vehicle"
             className="button-ghost h-11 w-11 shrink-0 p-0 text-lg"
           >
@@ -132,6 +135,8 @@ export function AddVehicleModal({ onClose }: AddVehicleModalProps) {
             onTrimChange={setTrim}
             onNicknameChange={setNickname}
             onDecode={handleDecodeVin}
+            onBusyChange={setIsBusy}
+            onSuccess={onSuccess}
           />
         ) : (
           <AddVehicleMethodSelection
