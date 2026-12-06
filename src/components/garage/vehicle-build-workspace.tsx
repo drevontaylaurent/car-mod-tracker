@@ -140,6 +140,17 @@ export function VehicleBuildWorkspace({
         />
       </section>
 
+      {!isAddModOpen && (
+        <button
+          type="button"
+          className="open-build__floating-add"
+          onClick={() => setIsAddModOpen(true)}
+          aria-label="Add Mod"
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      )}
+
       {isAddModOpen && (
         <AddModDialog
           vehicleId={vehicle.id}

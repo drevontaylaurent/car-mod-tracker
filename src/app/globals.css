@@ -9056,15 +9056,22 @@ button.open-build__diagnostic-severity:disabled {
   right: max(1.25rem, calc((100vw - 78rem) / 2 + 1.25rem));
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   display: grid;
-  width: 4.25rem;
-  height: 4.25rem;
+  box-sizing: border-box;
+  appearance: none;
+  aspect-ratio: 1 / 1;
+  width: 3.5rem;
+  min-width: 0;
+  height: 3.5rem;
+  min-height: 0;
   place-items: center;
   border: 0;
   border-radius: 50%;
+  padding: 0;
   background: var(--accent);
   color: #080a04;
   box-shadow: 0 0.75rem 2rem rgb(201 243 65 / 18%);
-  font-size: 2.25rem;
+  font-size: 2rem;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -9348,9 +9355,9 @@ button.open-build__diagnostic-severity:disabled {
 
   .open-build__floating-add {
     right: 1rem;
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-    width: 3.75rem;
-    height: 3.75rem;
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    width: 3.25rem;
+    height: 3.25rem;
   }
 
   .vehicle-switcher-sheet__overlay {
