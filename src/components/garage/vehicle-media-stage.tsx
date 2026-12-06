@@ -27,7 +27,10 @@ export function VehicleMediaStage({
         className="open-build__visual-frame"
         data-vehicle-media-stage
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest(".open-build__profile")) {
+          if (
+            event.target instanceof Element &&
+            event.target.closest(".open-build__profile, [role='dialog']")
+          ) {
             return;
           }
           if (onOpenSpecs) {

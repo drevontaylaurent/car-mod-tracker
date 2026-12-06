@@ -35,6 +35,7 @@ export function VehicleProfilePanel({
           aria-haspopup="dialog"
           onClick={(event) => {
             event.stopPropagation();
+            event.currentTarget.focus();
             setPanel("specs");
           }}
           className="open-build__chip open-build__specs-trigger"

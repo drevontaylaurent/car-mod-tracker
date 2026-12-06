@@ -31,6 +31,9 @@ export function VehicleSpecsSheet({
     .join(" ");
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     doneRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -40,7 +43,13 @@ export function VehicleSpecsSheet({
     }
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
   }, [onClose]);
 
   async function handleCopy() {
@@ -62,6 +71,7 @@ export function VehicleSpecsSheet({
     <div
       className="specs-sheet__backdrop"
       onClick={(event) => {
+        event.stopPropagation();
         if (event.target === event.currentTarget) {
           onClose();
         }
