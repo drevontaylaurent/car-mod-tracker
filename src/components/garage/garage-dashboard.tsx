@@ -6,6 +6,7 @@ import { AddVehicleModal } from "@/components/garage/add-vehicle-modal";
 import { GarageBottomNavigation } from "@/components/garage/garage-bottom-navigation";
 import { GarageFleetSummary } from "@/components/garage/garage-fleet-summary";
 import { GarageHomeHeader } from "@/components/garage/garage-home-header";
+import { GarageTelemetryHud } from "@/components/garage/garage-telemetry-hud";
 import { GarageVehicleCarousel } from "@/components/garage/garage-vehicle-carousel";
 import { VehicleVisual } from "@/components/garage/vehicle-visual";
 import type { GarageModSummary } from "@/types/garage";
@@ -54,6 +55,9 @@ export function GarageDashboard({
       .filter(Boolean)
       .join(" ") ||
     "Vehicle profile";
+  const selectedSummary = modSummaries.find(
+    (summary) => summary.vehicleId === selectedVehicle?.id,
+  );
 
   const handleBeforeDelete = (vehicleId: string) => {
     const deletedIndex = vehicles.findIndex((vehicle) => vehicle.id === vehicleId);
@@ -144,6 +148,13 @@ export function GarageDashboard({
         </section>
       </div>
 
+      {selectedVehicle && (
+        <GarageTelemetryHud
+          vehicleId={selectedVehicle.id}
+          summary={selectedSummary}
+          summaryError={summaryError}
+        />
+      )}
       <GarageBottomNavigation />
       {isFormOpen && (
         <AddVehicleModal

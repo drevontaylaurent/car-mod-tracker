@@ -368,6 +368,64 @@ export async function getVehicleDiagnostics(
   }
 }
 
+export async function getVehicleDiagnosticCount(
+  vehicleId: string,
+): Promise<ActionResult<number>> {
+  if (!isUuid(vehicleId)) {
+    return { success: false, error: "Vehicle not found in your garage." };
+  }
+
+  try {
+    const auth = await getAuthContext();
+    if (!auth.success) {
+      return { success: false, error: auth.error };
+    }
+
+    const normalizedVehicleId = vehicleId.trim();
+    const ownership = await verifyVehicleOwnership(
+      auth.data.supabase,
+      normalizedVehicleId,
+      auth.data.userId,
+    );
+    if (!ownership.success) {
+      return { success: false, error: ownership.error };
+    }
+
+    const { count, error } = await auth.data.supabase
+      .from("vehicle_diagnostics")
+      .select("id", { count: "exact", head: true })
+      .eq("vehicle_id", normalizedVehicleId)
+      .eq("user_id", auth.data.userId);
+
+    if (error) {
+      console.error("Could not count vehicle diagnostic records.", error);
+      return {
+        success: false,
+        error: diagnosticStorageError(
+          error,
+          "Could not load the diagnostic count. Please try again.",
+        ),
+      };
+    }
+
+    if (count === null) {
+      console.error("Vehicle diagnostic count query returned no count.");
+      return {
+        success: false,
+        error: "Could not load the diagnostic count. Please try again.",
+      };
+    }
+
+    return { success: true, data: count };
+  } catch (error) {
+    console.error("Vehicle diagnostic count lookup failed.", error);
+    return {
+      success: false,
+      error: "Could not load the diagnostic count. Please try again.",
+    };
+  }
+}
+
 export async function createVehicleDiagnostic(
   _previousState: DiagnosticActionResponse | undefined,
   formData: FormData,

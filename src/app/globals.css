@@ -3273,6 +3273,68 @@
     background: var(--accent);
   }
 
+  .garage-telemetry-hud {
+    position: absolute;
+    z-index: 3;
+    top: calc(100dvh - 23rem);
+    left: 50%;
+    width: min(calc(100% - 2rem), 48rem);
+    transform: translateX(-50%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    background: rgb(9 12 13 / 82%);
+    padding: 0.75rem 0.5rem;
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+  }
+
+  .garage-telemetry-hud__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .garage-telemetry-hud__metric {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    text-align: center;
+  }
+
+  .garage-telemetry-hud__metric + .garage-telemetry-hud__metric {
+    border-left: 1px solid var(--border-subtle);
+  }
+
+  .garage-telemetry-hud__metric dt {
+    color: var(--text-muted);
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .garage-telemetry-hud__metric dd {
+    overflow: hidden;
+    margin: 0.25rem 0 0;
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), sans-serif;
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .garage-telemetry-hud__metric--installed dd {
+    color: var(--accent);
+  }
+
+  .garage-telemetry-hud__metric--obd dd {
+    color: var(--status-warning);
+  }
+
   .fleet-telemetry__totals {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
