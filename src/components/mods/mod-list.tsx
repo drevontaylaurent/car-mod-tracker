@@ -24,6 +24,17 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
     "all",
   );
 
+  const handleStatusFilterClick = (status: ModStatus) => {
+    if (status === statusFilter) {
+      if (categoryFilter !== "all") {
+        setCategoryFilter("all");
+      }
+      return;
+    }
+
+    onStatusFilterChange(status);
+  };
+
   const statusCounts = {
     Wishlist: mods.filter((mod) => mod.status === "Wishlist").length,
     Ordered: mods.filter((mod) => mod.status === "Ordered").length,
@@ -48,7 +59,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Wishlist"}
           aria-label={`Wishlist modifications: ${statusCounts.Wishlist}`}
-          onClick={() => onStatusFilterChange("Wishlist")}
+          onClick={() => handleStatusFilterClick("Wishlist")}
           className="open-build__status-filter-button"
           data-status="Wishlist"
           data-active={statusFilter === "Wishlist"}
@@ -60,7 +71,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Ordered"}
           aria-label={`Ordered modifications: ${statusCounts.Ordered}`}
-          onClick={() => onStatusFilterChange("Ordered")}
+          onClick={() => handleStatusFilterClick("Ordered")}
           className="open-build__status-filter-button"
           data-status="Ordered"
           data-active={statusFilter === "Ordered"}
@@ -72,7 +83,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Installed"}
           aria-label={`Installed modifications: ${statusCounts.Installed}`}
-          onClick={() => onStatusFilterChange("Installed")}
+          onClick={() => handleStatusFilterClick("Installed")}
           className="open-build__status-filter-button"
           data-status="Installed"
           data-active={statusFilter === "Installed"}
