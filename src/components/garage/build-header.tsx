@@ -39,7 +39,7 @@ export function BuildHeader({
             className="build-header__garage-button"
             aria-label="Back to Garage"
           >
-            <span aria-hidden="true">←</span>
+            <span aria-hidden="true">‹</span>
             <span className="build-header__garage-label">Garage</span>
           </Link>
 

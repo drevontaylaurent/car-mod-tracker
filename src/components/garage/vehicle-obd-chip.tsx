@@ -17,16 +17,9 @@ export function VehicleObdChip({
   const summary = diagnostics ? getDiagnosticSummary(diagnostics) : null;
   const severity = summary?.highestUnresolvedSeverity ?? null;
   const unavailable = Boolean(diagnosticsError) || !summary;
-  const severityCount = severity
-    ? (diagnostics ?? []).filter(
-        (item) => item.status !== "resolved" && item.severity === severity,
-      ).length
-    : 0;
   const badge = unavailable
     ? "Unavailable"
-    : severity
-      ? `${severityCount} ${severity === "critical" ? "Critical" : "Minor"}`
-      : "No active codes";
+    : `${diagnostics?.length ?? 0} Stored`;
   const label =
     !summary || diagnosticsError
       ? "OBD-II tracker unavailable. Open OBD-II tab."
@@ -47,6 +40,7 @@ export function VehicleObdChip({
     >
       <span className="open-build__obd-dot" aria-hidden="true" />
       <span>OBD-II</span>
+      <span aria-hidden="true">•</span>
       <span className="open-build__obd-badge">{badge}</span>
     </button>
   );

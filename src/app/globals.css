@@ -9549,3 +9549,94 @@ button.open-build__diagnostic-severity:disabled {
     min-height: 8rem;
   }
 }
+
+.build-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.build-header__inner {
+  width: 100%;
+  min-height: 4.25rem;
+  justify-content: space-between;
+  padding-inline: 1.5rem;
+}
+
+.build-header__garage-button {
+  gap: 0.35rem;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.build-header__vehicle-switcher {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.open-build__hero {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.open-build__visual,
+.open-build__visual-frame {
+  width: 100%;
+}
+
+.open-build__visual-frame {
+  min-height: 0;
+  border-radius: 0.875rem;
+}
+
+.open-build__visual-frame > .vehicle-visual--build {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.open-build__profile {
+  right: 0.85rem;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  align-items: center;
+  flex-direction: row;
+  gap: 0.75rem;
+}
+
+.open-build__chip {
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+.open-build__specs-trigger {
+  background: rgb(10 12 14 / 78%);
+}
+
+.open-build__specs-trigger .open-build__chip-icon {
+  color: var(--foreground);
+}
+
+.open-build__obd-chip {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0.25rem;
+}
+
+.open-build__obd-badge {
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: inherit;
+  padding: 0;
+}
+
+@media (max-width: 480px) {
+  .build-header__inner {
+    padding-inline: 1rem;
+  }
+}
