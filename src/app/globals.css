@@ -8696,9 +8696,8 @@ button.open-build__diagnostic-severity:disabled {
 
 /* Final Open Build mockup presentation overrides */
 .build-page__container {
-  max-width: 78rem;
-  padding-inline: clamp(1.25rem, 3.125vw, 2rem);
-  padding-block: clamp(1.5rem, 3.125vw, 2.5rem);
+  max-width: 26.25rem;
+  padding: 0.75rem 0.875rem;
 }
 
 .build-header {
@@ -8707,8 +8706,11 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .build-header__inner {
-  min-height: 5.625rem;
+  max-width: 26.25rem;
+  min-height: 0;
+  margin-inline: auto;
   flex-wrap: nowrap;
+  padding: 0.875rem 1rem 0.625rem;
 }
 
 .build-header__garage-button,
@@ -8728,16 +8730,38 @@ button.open-build__diagnostic-severity:disabled {
   max-width: 18rem;
 }
 
+.build-header__garage-label {
+  display: inline;
+}
+
+.build-header__garage-button {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.build-header__vehicle-switcher {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.build-header__switcher-indicator {
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
 .open-build__hero {
   display: block;
 }
 
 .open-build__visual-frame {
   position: relative;
-  aspect-ratio: 16 / 9;
-  max-height: 34rem;
+  height: 13.4375rem;
+  max-height: none;
+  aspect-ratio: auto;
   overflow: hidden;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--surface-inset);
 }
 
@@ -8755,9 +8779,9 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__profile {
   position: absolute;
   z-index: 3;
-  right: 1rem;
-  bottom: 1rem;
-  left: 1rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
@@ -8767,16 +8791,19 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__chip {
-  min-height: 44px;
+  min-height: 0;
   border: 0;
   background: rgb(10 12 14 / 78%);
   backdrop-filter: blur(8px);
   color: white;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
 }
 
 .open-build__telemetry {
-  margin-top: 1.25rem;
-  padding: 1.25rem 0 0;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0 0.875rem;
   border: 0;
   background: transparent;
 }
@@ -8784,7 +8811,7 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__telemetry-primary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
+  gap: 0.875rem;
 }
 
 .open-build__progress {
@@ -8793,13 +8820,15 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__progress-heading .technical-label {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.625rem;
   font-weight: 800;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
 .open-build__progress-percent {
-  font-size: 1.35rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .open-build__progress-track {
@@ -8812,8 +8841,8 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__costs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-column: 1 / -1;
-  margin-top: 0.5rem;
-  padding-top: 0.75rem;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .open-build__costs > div {
@@ -8824,11 +8853,18 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__costs > div + div {
   border-left: 1px solid var(--border-subtle);
-  padding-left: 1.25rem;
+  padding-left: 0.875rem;
+}
+
+.open-build__costs .technical-label {
+  font-size: 0.625rem;
+  line-height: 1.2;
 }
 
 .open-build__cost {
-  font-size: clamp(1.8rem, 7vw, 2.7rem);
+  margin-top: 0.25rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
 }
 
 .open-build__navigation {
@@ -8838,11 +8874,11 @@ button.open-build__diagnostic-severity:disabled {
   align-items: stretch;
   justify-content: space-between;
   gap: 0.125rem;
-  margin-top: 2.25rem;
+  margin-top: 0.75rem;
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   background: var(--surface-primary);
-  padding: 0.1875rem;
+  padding: 0.25rem;
 }
 
 .open-build__nav-item {
@@ -8856,8 +8892,9 @@ button.open-build__diagnostic-severity:disabled {
   border-radius: 999px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 600;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -8878,17 +8915,17 @@ button.open-build__diagnostic-severity:disabled {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 3.25rem;
+  min-height: 2rem;
   flex: 1;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
   border: 0;
   background: transparent;
-  padding: 0.35rem 0.25rem 0.5rem;
+  padding: 0 0.25rem 0.5rem;
   color: var(--text-muted);
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.125rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.2;
@@ -8929,7 +8966,7 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__category-filter {
   display: flex;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 1.75rem;
   flex: 0 1 auto;
   align-items: center;
   justify-content: center;
@@ -8939,7 +8976,7 @@ button.open-build__diagnostic-severity:disabled {
   padding: 0 0.25rem;
   color: var(--text-muted);
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -8964,7 +9001,7 @@ button.open-build__diagnostic-severity:disabled {
   min-height: 7.5rem;
   align-items: center;
   border: 1px solid var(--border-subtle);
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--surface-primary);
   cursor: pointer;
 }
@@ -8989,29 +9026,35 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__part-name {
   overflow-wrap: anywhere;
-  font-size: clamp(0.82rem, 3.3vw, 1.05rem);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-transform: none;
 }
 
 .open-build__part-metadata {
   display: flex;
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   color: var(--status-warning);
+  font-size: 0.625rem;
+  line-height: 1.2;
 }
 
 .open-build__part-tag {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  padding: 0.12rem 0.45rem;
+  padding: 0.125rem 0.375rem;
   color: var(--status-warning);
-  font-size: 0.66rem;
+  font-size: 0.5625rem;
+  line-height: 1.2;
 }
 
 .open-build__part-cost {
-  margin-top: 0.45rem;
+  margin-top: 0.25rem;
   color: var(--status-warning);
   font-family: var(--font-geist-mono), monospace;
-  font-size: 1.05rem;
+  font-size: 0.75rem;
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .open-build__mod-status {
@@ -9020,9 +9063,10 @@ button.open-build__diagnostic-severity:disabled {
   justify-self: end;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  padding: 0.25rem 0.55rem;
+  padding: 0.1875rem 0.5rem;
   color: var(--text-secondary);
-  font-size: 0.68rem;
+  font-size: 0.625rem;
+  line-height: 1.2;
 }
 
 .open-build__mod-status[data-status="Ordered"] {
@@ -9053,15 +9097,15 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__floating-add {
   position: fixed;
   z-index: 30;
-  right: max(1.25rem, calc((100vw - 78rem) / 2 + 1.25rem));
+  right: 1.25rem;
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   display: grid;
   box-sizing: border-box;
   appearance: none;
   aspect-ratio: 1 / 1;
-  width: 3.5rem;
+  width: 3.25rem;
   min-width: 0;
-  height: 3.5rem;
+  height: 3.25rem;
   min-height: 0;
   place-items: center;
   border: 0;
@@ -9289,16 +9333,16 @@ button.open-build__diagnostic-severity:disabled {
 
 @media (max-width: 480px) {
   .build-page__container {
-    padding-inline: 0.75rem;
+    padding-inline: 0.875rem;
   }
 
   .build-header__inner {
-    min-height: 3.75rem;
-    padding-inline: 0.75rem;
+    min-height: 0;
+    padding-inline: 1rem;
   }
 
   .build-header__garage-label {
-    display: none;
+    display: inline;
   }
 
   .build-header__vehicle-switcher {
@@ -9310,28 +9354,30 @@ button.open-build__diagnostic-severity:disabled {
   }
 
   .open-build__visual-frame {
-    aspect-ratio: 1.45 / 1;
+    aspect-ratio: auto;
   }
 
   .open-build__profile {
-    right: 0.65rem;
-    bottom: 0.65rem;
-    left: 0.65rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
   }
 
   .open-build__chip {
     max-width: calc(50% - 0.25rem);
     min-width: 0;
-    padding-inline: 0.65rem;
-    font-size: 0.78rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .open-build__telemetry-primary {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.875rem;
   }
 
   .open-build__cost {
-    font-size: 1.65rem;
+    font-size: 1.375rem;
   }
 
   .open-build__navigation {
@@ -9340,22 +9386,22 @@ button.open-build__diagnostic-severity:disabled {
 
   .open-build__nav-item {
     min-width: 0;
-    padding-inline: 0.35rem;
-    font-size: 0.72rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .open-build__mod-row {
     grid-template-columns: 3.25rem minmax(0, 1fr) auto;
-    min-height: 7.25rem;
+    min-height: 0;
   }
 
   .open-build__mod-status {
-    font-size: 0.62rem;
+    font-size: 0.625rem;
   }
 
   .open-build__floating-add {
-    right: 1rem;
-    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    right: 1.25rem;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
     width: 3.25rem;
     height: 3.25rem;
   }
@@ -9398,8 +9444,9 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__profile {
-  right: 0.85rem;
-  left: 0.85rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
   justify-content: space-between;
 }
 
@@ -9461,27 +9508,27 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__mod-row {
   grid-template-columns: 3.75rem minmax(0, 1fr) auto;
-  min-height: 7.25rem;
-  border-radius: 0.75rem;
+  min-height: 0;
+  border-radius: 1rem;
   background: #16191d;
   border-color: #4a4f55;
 }
 
 .open-build__mod-row[data-status="Wishlist"] {
   border-color: #464b50;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   display: flex;
-  min-height: 11rem;
+  min-height: 0;
   align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
 }
 
 .open-build__mod-row[data-status="Wishlist"] .open-build__category-marker,
 .open-build__mod-row[data-status="Wishlist"] .open-build__mod-screenshot {
-  width: 3.5rem;
-  height: 3.5rem;
-  flex: 0 0 3.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
   border-color: var(--border-subtle);
   border-radius: 0.75rem;
   background: var(--surface-secondary);
@@ -9495,7 +9542,7 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__mod-row[data-status="Wishlist"] .open-build__part-name {
   color: var(--foreground);
-  font-size: 1.25rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.2;
   white-space: normal;
@@ -9503,24 +9550,24 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__mod-row[data-status="Wishlist"] .open-build__part-metadata {
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  font-size: 1rem;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.625rem;
 }
 
 .open-build__mod-row[data-status="Wishlist"] .open-build__part-tag {
   border-color: var(--border-strong);
   border-radius: 999px;
-  padding: 0.2rem 0.55rem;
+  padding: 0.125rem 0.375rem;
   color: var(--text-secondary);
   background: var(--surface-secondary);
-  font-size: 0.8125rem;
+  font-size: 0.5625rem;
 }
 
 .open-build__mod-row[data-status="Wishlist"] .open-build__part-cost {
-  margin-top: 0.75rem;
+  margin-top: 0.25rem;
   color: var(--foreground);
-  font-size: 1.25rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -9541,23 +9588,24 @@ button.open-build__diagnostic-severity:disabled {
   border-radius: 999px;
   color: var(--text-secondary);
   background: var(--surface-secondary);
-  padding: 0.25rem 0.75rem;
-  font-size: 1rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.625rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .open-build__wishlist-actions .open-build__buy {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
   color: var(--text-muted);
-  font-size: 1.5rem;
+  font-size: 0.875rem;
 }
 
+.open-build__mod-rows,
 .open-build__mod-rows:has(.open-build__mod-row[data-status="Wishlist"]) {
-  gap: 1.125rem;
-  margin-top: 1.25rem;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
 }
 
 .open-build__mod-row[data-status="Ordered"] {
@@ -9570,29 +9618,35 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__part-name {
   color: #f7f8fa;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  text-transform: uppercase;
+  line-height: 1.2;
+  text-transform: none;
 }
 
 .open-build__part-metadata {
   color: var(--text-muted);
+  font-size: 0.625rem;
 }
 
 .open-build__part-brand {
   color: var(--text-secondary);
+  font-size: 0.625rem;
 }
 
 .open-build__part-tag {
   border-color: #444a50;
   color: #c7ccd2;
   background: #20242a;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.5625rem;
 }
 
 .open-build__part-cost {
   color: #f4f5f7;
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .open-build__mod-row[data-status="Ordered"] .open-build__part-cost {
@@ -9607,6 +9661,8 @@ button.open-build__diagnostic-severity:disabled {
   border-color: #555b61;
   color: #c9cdd2;
   background: #20242a;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.625rem;
 }
 
 .open-build__mod-status[data-status="Ordered"] {
@@ -9624,19 +9680,19 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__mod-row[data-status="Ordered"],
 .open-build__mod-row[data-status="Installed"] {
   display: flex;
-  min-height: 11rem;
+  min-height: 0;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
 }
 
 .open-build__mod-row[data-status="Ordered"] .open-build__category-marker,
 .open-build__mod-row[data-status="Ordered"] .open-build__mod-screenshot,
 .open-build__mod-row[data-status="Installed"] .open-build__category-marker,
 .open-build__mod-row[data-status="Installed"] .open-build__mod-screenshot {
-  width: 3.5rem;
-  height: 3.5rem;
-  flex: 0 0 3.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
   border-color: var(--border-subtle);
   border-radius: 0.75rem;
   background: var(--surface-secondary);
@@ -9652,7 +9708,7 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__mod-row[data-status="Ordered"] .open-build__part-name,
 .open-build__mod-row[data-status="Installed"] .open-build__part-name {
   color: var(--foreground);
-  font-size: 1.125rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.2;
   white-space: normal;
@@ -9661,25 +9717,26 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__mod-row[data-status="Ordered"] .open-build__part-metadata,
 .open-build__mod-row[data-status="Installed"] .open-build__part-metadata {
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.45rem;
-  font-size: 0.875rem;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.625rem;
 }
 
 .open-build__mod-row[data-status="Ordered"] .open-build__part-tag,
 .open-build__mod-row[data-status="Installed"] .open-build__part-tag {
   border-color: var(--border-strong);
   border-radius: 999px;
-  padding: 0.15rem 0.5rem;
+  padding: 0.125rem 0.375rem;
   color: var(--text-secondary);
   background: var(--surface-secondary);
-  font-size: 0.75rem;
+  font-size: 0.5625rem;
 }
 
 .open-build__mod-row[data-status="Ordered"] .open-build__part-cost,
 .open-build__mod-row[data-status="Installed"] .open-build__part-cost {
-  margin-top: 0.6rem;
-  font-size: 1rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
   font-weight: 700;
 }
 
@@ -9696,8 +9753,8 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__mod-actions .open-build__buy {
-  flex: 0 0 44px;
-  font-size: 1.5rem;
+  flex: 0 0 28px;
+  font-size: 0.875rem;
 }
 
 .open-build__mod-row[data-status="Installed"] .open-build__part-content {
@@ -9719,11 +9776,15 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__buy {
-  min-width: 44px;
-  min-height: 44px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   color: #8d949a;
   border: 0;
   background: transparent;
+  padding: 0;
+  font-size: 0.875rem;
 }
 
 .open-build__buy:hover,
@@ -9759,8 +9820,9 @@ button.open-build__diagnostic-severity:disabled {
 
 @media (max-width: 480px) {
   .open-build__profile {
-    right: 0.65rem;
-    left: 0.65rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
   }
 
   .open-build__chip {
@@ -9772,21 +9834,21 @@ button.open-build__diagnostic-severity:disabled {
   }
 
   .open-build__part-name {
-    font-size: 0.82rem;
+    font-size: 0.75rem;
   }
 }
 
 @media (min-width: 768px) {
   .open-build__visual {
-    max-width: 78rem;
+    max-width: 26.25rem;
   }
 
   .open-build__visual-frame {
-    max-height: 38rem;
+    max-height: none;
   }
 
   .open-build__mod-row {
-    min-height: 8rem;
+    min-height: 0;
   }
 }
 
@@ -9796,23 +9858,27 @@ button.open-build__diagnostic-severity:disabled {
 
 .build-header__inner {
   width: 100%;
-  min-height: 5.625rem;
+  max-width: 26.25rem;
+  min-height: 0;
+  margin-inline: auto;
   justify-content: space-between;
-  padding-inline: 1.5rem;
+  padding: 0.875rem 1rem 0.625rem;
 }
 
 .build-header__garage-button {
   gap: 0.35rem;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  min-height: 2.75rem;
-  font-size: 1.125rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.8125rem;
 }
 
 .build-header__vehicle-switcher {
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  min-height: 3.5rem;
-  font-size: 1.375rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -9830,7 +9896,7 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__visual-frame {
   min-height: 0;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
 }
 
 .open-build__visual-frame > .vehicle-visual--build {
@@ -9840,9 +9906,9 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__profile {
-  right: 0.85rem;
-  bottom: 0.85rem;
-  left: 0.85rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
   align-items: center;
   flex-direction: row;
   gap: 0.75rem;
@@ -9852,9 +9918,10 @@ button.open-build__diagnostic-severity:disabled {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  min-height: 3rem;
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
+  min-height: 0;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
 }
 
 .open-build__specs-trigger {
@@ -9868,7 +9935,7 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__obd-chip {
   border-color: transparent;
   background: transparent;
-  padding-inline: 0.25rem;
+  padding-inline: 0.625rem;
 }
 
 .open-build__obd-badge {
@@ -9887,14 +9954,16 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__progress-heading .technical-label {
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.125rem;
+  font-size: 0.625rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
 
 .open-build__progress-percent {
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.5rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .open-build__costs {
@@ -9906,21 +9975,24 @@ button.open-build__diagnostic-severity:disabled {
 }
 
 .open-build__costs > div + div {
-  padding-left: 1rem;
+  padding-left: 0.875rem;
 }
 
 .open-build__costs .technical-label {
   color: var(--text-muted);
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.125rem;
+  font-size: 0.625rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
 
 .open-build__cost {
   overflow-wrap: normal;
   font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(1.3rem, 5.2vw, 2.5rem);
+  margin-top: 0.25rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
