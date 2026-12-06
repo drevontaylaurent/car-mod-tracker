@@ -84,7 +84,10 @@ export function GarageDashboard({
           </div>
         </div>
       )}
-      <GarageHomeHeader onAddVehicle={() => setIsFormOpen(true)} />
+      <GarageHomeHeader
+        vehicle={selectedVehicle}
+        onAddVehicle={() => setIsFormOpen(true)}
+      />
 
       <div className="garage-hub__content">
         {addVehicleNotice && (

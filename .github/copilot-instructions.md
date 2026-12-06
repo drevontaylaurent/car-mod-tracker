@@ -476,3 +476,30 @@ Users must remain able to:
 - Replace My Photo
 - Remove My Photo
 - Return to the 
+
+
+## representative visual
+
+Car Mod Tracker Copilot Rules
+
+Read this file before every task.
+
+Work ONLY on the current mission. Stop when the mission is finished.
+Preserve all completed work and working functionality.
+Do not redesign, refactor, or edit unrelated areas.
+Existing Next.js/Supabase app is the functional and data source of truth.
+Prototype code and mockups are VISUAL references only for dimensions, spacing, typography, proportions, positioning, and styling.
+Never copy prototype mock data, localStorage, fake vehicles, demo images, or standalone JavaScript into the real application.
+Always use real vehicle, mod, OBD-II, timeline, photo, and account data.
+For UI missions, use Playwright on the actual authenticated page before and after changes.
+Never claim a visual fix worked unless the rendered Playwright result verifies it.
+If my real-device result disagrees with Playwright, investigate the difference. Do not assume cache or claim completion.
+Make the smallest targeted change possible.
+Prefer fixing existing CSS/components instead of adding large duplicate override blocks.
+Preserve the existing color palette unless I explicitly request a change.
+Never hardcode values that already come from application data.
+Do not audit or reread unrelated project files.
+Do NOT run lint, TypeScript, build, or Git unless I explicitly request it. I normally run those manually to save credits.
+Do not commit, push, pull, reset, or rebase unless explicitly requested.
+Keep final reports short: files changed, verification result, remaining issue.
+When the mission passes, STOP. Do not automatically start the next mission.
