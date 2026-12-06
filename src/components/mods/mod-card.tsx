@@ -20,6 +20,23 @@ export function ModCard({ mod }: ModCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const safePurchaseUrl = getSafePurchaseUrl(mod.purchase_url);
   const buyLabel = status === "Installed" ? "Buy Again" : "Buy";
+  const statusBadge = (
+    <span className="open-build__mod-status" data-status={status}>
+      {status}
+    </span>
+  );
+  const purchaseLink = safePurchaseUrl ? (
+    <a
+      href={safePurchaseUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${buyLabel} ${mod.part_name} (opens in a new tab)`}
+      className="open-build__buy"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span aria-hidden="true">🛒</span>
+    </a>
+  ) : null;
 
   return (
     <article
@@ -28,7 +45,15 @@ export function ModCard({ mod }: ModCardProps) {
       role="button"
       tabIndex={0}
       aria-label={`Edit ${mod.part_name}`}
-      onClick={() => setIsEditing(true)}
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest(".specs-sheet__backdrop")
+        ) {
+          return;
+        }
+        setIsEditing(true);
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -49,18 +74,16 @@ export function ModCard({ mod }: ModCardProps) {
           {currencyFormatter.format(mod.cost)}
         </p>
       </div>
-      <span className="open-build__mod-status" data-status={status}>{status}</span>
-      {safePurchaseUrl && (
-        <a
-          href={safePurchaseUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${buyLabel} ${mod.part_name} (opens in a new tab)`}
-          className="open-build__buy"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <span aria-hidden="true">🛒</span>
-        </a>
+      {status === "Wishlist" ? (
+        <div className="open-build__wishlist-actions">
+          {statusBadge}
+          {purchaseLink}
+        </div>
+      ) : (
+        <>
+          {statusBadge}
+          {purchaseLink}
+        </>
       )}
       <div className="open-build__part-extra">
         {mod.install_date && (
