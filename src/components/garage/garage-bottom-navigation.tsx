@@ -13,13 +13,13 @@ export function GarageBottomNavigation({
         href="/profile"
         aria-current={active === "profile" ? "page" : undefined}
       >
-        {active === "profile" && <span aria-hidden="true">●</span>} Profile
+        Profile
       </Link>
       <Link
         href="/garage"
         aria-current={active === "garage" ? "page" : undefined}
       >
-        {active === "garage" && <span aria-hidden="true">●</span>} Garage
+        Garage
       </Link>
       <button type="button" disabled aria-disabled="true">
         Community
