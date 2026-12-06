@@ -72,13 +72,13 @@ export function AddVehicleModal({ onClose, onSuccess }: AddVehicleModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+    <div className="garage-add-vehicle-modal">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-vehicle-heading"
         aria-describedby="add-vehicle-description"
-        className="surface-primary max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-2xl overflow-y-auto p-5 sm:p-7"
+        className="surface-primary garage-add-vehicle-modal__dialog"
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
