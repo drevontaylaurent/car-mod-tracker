@@ -6,6 +6,12 @@ import { MOD_CATEGORY_GROUPS, type ModCategoryGroupId } from "@/lib/mod-categori
 import { ModCard } from "@/components/mods/mod-card";
 
 const categoryGroups = MOD_CATEGORY_GROUPS;
+const categoryLabels: Record<ModCategoryGroupId, string> = {
+  power: "Power",
+  interior: "Interior",
+  exterior: "Exterior",
+  maintenance: "Maintenance",
+};
 
 interface ModListProps {
   mods: Mod[];
@@ -17,13 +23,13 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
   const [categoryFilter, setCategoryFilter] = useState<ModCategoryGroupId | "all">(
     "all",
   );
-  
+
   const statusCounts = {
-    Wishlist: mods.filter(mod => mod.status === "Wishlist").length,
-    Ordered: mods.filter(mod => mod.status === "Ordered").length,
-    Installed: mods.filter(mod => mod.status === "Installed").length,
+    Wishlist: mods.filter((mod) => mod.status === "Wishlist").length,
+    Ordered: mods.filter((mod) => mod.status === "Ordered").length,
+    Installed: mods.filter((mod) => mod.status === "Installed").length,
   };
-  
+
   const statusFilteredMods = mods.filter(
     (mod) => !statusFilter || mod.status === statusFilter,
   );
@@ -33,15 +39,6 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
   const filteredMods = statusFilteredMods.filter(
     (mod) => !selectedGroup || selectedGroup.categories.includes(mod.category),
   );
-  const categoryGroupCounts = new Map<ModCategoryGroupId, number>();
-  for (const group of categoryGroups) {
-    categoryGroupCounts.set(
-      group.id,
-      statusFilteredMods.filter((mod) => group.categories.includes(mod.category))
-        .length,
-    );
-  }
-
   return (
     <section className="open-build__mod-list" aria-labelledby="mod-list-heading">
       <h2 id="mod-list-heading" className="sr-only">
@@ -93,12 +90,12 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
             key={group.id}
             type="button"
             aria-pressed={categoryFilter === group.id}
-            aria-label={`${group.label}`}
+            aria-label={categoryLabels[group.id]}
             onClick={() => setCategoryFilter(group.id)}
             className="open-build__category-filter"
             data-active={categoryFilter === group.id}
           >
-            <span>{group.label}</span>
+            <span>{categoryLabels[group.id]}</span>
           </button>
         ))}
       </div>
