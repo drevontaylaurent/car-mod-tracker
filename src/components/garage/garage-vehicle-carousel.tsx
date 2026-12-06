@@ -22,7 +22,7 @@ export function GarageVehicleCarousel({
   onBeforeDelete,
   onSelectVehicle,
 }: GarageVehicleCarouselProps) {
-  const { viewportRef, selectedIndex, moveBy, handleScroll } =
+  const { viewportRef, moveBy, handleScroll } =
     useGarageVehicleCarousel({
       vehicles,
       selectedVehicleId,
@@ -54,6 +54,7 @@ export function GarageVehicleCarousel({
               summary={summariesByVehicleId.get(vehicle.id)}
               summaryError={summaryError}
               onBeforeDelete={onBeforeDelete}
+              onSelectVehicle={onSelectVehicle}
               isActive={vehicle.id === selectedVehicleId}
             />
           ))}
@@ -61,36 +62,14 @@ export function GarageVehicleCarousel({
       </div>
 
       {vehicles.length > 1 && (
-        <div className="garage-carousel__navigation">
-          <button
-            type="button"
-            aria-label="Previous vehicle"
-            className="garage-carousel__arrow"
-            onClick={() => moveBy(-1)}
-          >
-            <span aria-hidden="true">←</span>
-          </button>
-          <div className="garage-carousel__indicators" aria-label="Choose vehicle">
-            {vehicles.map((vehicle, index) => (
-              <button
-                key={vehicle.id}
-                type="button"
-                className="garage-carousel__indicator"
-                aria-label={`Show vehicle ${index + 1} of ${vehicles.length}`}
-                aria-current={index === selectedIndex ? "true" : undefined}
-                onClick={() => onSelectVehicle(vehicle.id)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Next vehicle"
-            className="garage-carousel__arrow"
-            onClick={() => moveBy(1)}
-          >
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label="Next vehicle"
+          className="garage-carousel__next"
+          onClick={() => moveBy(1)}
+        >
+          <span aria-hidden="true">→</span>
+        </button>
       )}
     </section>
   );

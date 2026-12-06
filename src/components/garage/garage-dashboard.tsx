@@ -105,49 +105,40 @@ export function GarageDashboard({
           summaryError={summaryError}
         />
 
-        <section aria-labelledby="garage-collection-heading" className="garage-collection">
-          <header className="garage-collection__header">
-            <div>
-              <h1 id="garage-collection-heading">Your Garage</h1>
-              <p>Swipe collection <span aria-hidden="true">•</span> Tap vehicle to open build</p>
-            </div>
-            <span className="garage-collection__count">
-              {vehicles.length} {vehicles.length === 1 ? "bay" : "bays"}
-            </span>
-          </header>
-
-          {selectedVehicle ? (
-            <GarageVehicleCarousel
-              vehicles={vehicles}
-              selectedVehicleId={selectedVehicle.id}
-              modSummaries={modSummaries}
-              summaryError={summaryError}
-              onBeforeDelete={handleBeforeDelete}
-              onSelectVehicle={(vehicleId) => {
-                const index = vehicles.findIndex(
-                  (vehicle) => vehicle.id === vehicleId,
-                );
-                if (index >= 0) setSelection({ vehicleId, index });
-              }}
-            />
-          ) : (
-            <div className="garage-hub-empty">
-              <div className="garage-hub-empty__mark" aria-hidden="true">01</div>
-              <p className="technical-label text-accent">Garage / Ready for intake</p>
-              <h2>No vehicles in your garage</h2>
-              <p>Add your first vehicle to begin tracking its build.</p>
-              <button
-                type="button"
-                onClick={() => setIsFormOpen(true)}
-                className="button-primary"
-              >
-                <span aria-hidden="true">+</span> Add Vehicle
-              </button>
-            </div>
-          )}
-        </section>
+        {!selectedVehicle && (
+          <div className="garage-hub-empty">
+            <div className="garage-hub-empty__mark" aria-hidden="true">01</div>
+            <p className="technical-label text-accent">Garage / Ready for intake</p>
+            <h2>No vehicles in your garage</h2>
+            <p>Add your first vehicle to begin tracking its build.</p>
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="button-primary"
+            >
+              <span aria-hidden="true">+</span> Add Vehicle
+            </button>
+          </div>
+        )}
       </div>
 
+      {selectedVehicle && (
+        <div className="garage-hub__carousel-dock">
+          <GarageVehicleCarousel
+            vehicles={vehicles}
+            selectedVehicleId={selectedVehicle.id}
+            modSummaries={modSummaries}
+            summaryError={summaryError}
+            onBeforeDelete={handleBeforeDelete}
+            onSelectVehicle={(vehicleId) => {
+              const index = vehicles.findIndex(
+                (vehicle) => vehicle.id === vehicleId,
+              );
+              if (index >= 0) setSelection({ vehicleId, index });
+            }}
+          />
+        </div>
+      )}
       {selectedVehicle && (
         <GarageTelemetryHud
           vehicleId={selectedVehicle.id}
