@@ -9,14 +9,21 @@ const categoryGroups = MOD_CATEGORY_GROUPS;
 
 interface ModListProps {
   mods: Mod[];
-  statusFilter: ModStatus;
-  onStatusFilterChange: (status: ModStatus) => void;
+  statusFilter: ModStatus | null;
+  onStatusFilterChange: (status: ModStatus | null) => void;
 }
 
 export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListProps) {
-  const [categoryFilter, setCategoryFilter] = useState<ModCategoryGroupId>(
-    categoryGroups[0].id,
+  const [categoryFilter, setCategoryFilter] = useState<ModCategoryGroupId | "all">(
+    "all",
   );
+  
+  const statusCounts = {
+    Wishlist: mods.filter(mod => mod.status === "Wishlist").length,
+    Ordered: mods.filter(mod => mod.status === "Ordered").length,
+    Installed: mods.filter(mod => mod.status === "Installed").length,
+  };
+  
   const statusFilteredMods = mods.filter(
     (mod) => !statusFilter || mod.status === statusFilter,
   );
@@ -42,26 +49,42 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
       </h2>
 
       <div className="open-build__status-filters" role="group" aria-label="Filter modifications by status">
-        {([
-          ["Wishlist", "Wish"],
-          ["Ordered", "Ord"],
-          ["Installed", "Inst"],
-        ] as const).map(([value, label]) => {
-          const count = mods.filter((mod) => mod.status === value).length;
-          return (
-            <button
-              key={value}
-              type="button"
-              className="open-build__status-filter"
-              data-status={value}
-              aria-pressed={statusFilter === value}
-              onClick={() => onStatusFilterChange(value)}
-            >
-              <span>{label}</span>
-              <span>({count})</span>
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          aria-pressed={statusFilter === "Wishlist"}
+          aria-label={`Wishlist modifications: ${statusCounts.Wishlist}`}
+          onClick={() => onStatusFilterChange(statusFilter === "Wishlist" ? null : "Wishlist")}
+          className="open-build__status-filter-button"
+          data-status="Wishlist"
+          data-active={statusFilter === "Wishlist"}
+        >
+          <span>Wish</span>
+          <span className="open-build__status-filter-count">({statusCounts.Wishlist})</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={statusFilter === "Ordered"}
+          aria-label={`Ordered modifications: ${statusCounts.Ordered}`}
+          onClick={() => onStatusFilterChange(statusFilter === "Ordered" ? null : "Ordered")}
+          className="open-build__status-filter-button"
+          data-status="Ordered"
+          data-active={statusFilter === "Ordered"}
+        >
+          <span>Ord</span>
+          <span className="open-build__status-filter-count">({statusCounts.Ordered})</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={statusFilter === "Installed"}
+          aria-label={`Installed modifications: ${statusCounts.Installed}`}
+          onClick={() => onStatusFilterChange(statusFilter === "Installed" ? null : "Installed")}
+          className="open-build__status-filter-button"
+          data-status="Installed"
+          data-active={statusFilter === "Installed"}
+        >
+          <span>Inst</span>
+          <span className="open-build__status-filter-count">({statusCounts.Installed})</span>
+        </button>
       </div>
 
       <div className="open-build__category-strip" role="group" aria-label="Filter modifications by category">
@@ -70,14 +93,12 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
             key={group.id}
             type="button"
             aria-pressed={categoryFilter === group.id}
-            aria-label={`${group.label}: ${categoryGroupCounts.get(group.id) ?? 0}`}
+            aria-label={`${group.label}`}
             onClick={() => setCategoryFilter(group.id)}
             className="open-build__category-filter"
+            data-active={categoryFilter === group.id}
           >
             <span>{group.label}</span>
-            <span className="open-build__category-count">
-              {categoryGroupCounts.get(group.id) ?? 0}
-            </span>
           </button>
         ))}
       </div>

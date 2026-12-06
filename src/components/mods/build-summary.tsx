@@ -27,16 +27,6 @@ export function BuildSummary({ mods }: BuildSummaryProps) {
             </h2>
             <span className="open-build__progress-percent">{progress}%</span>
           </div>
-          <div
-            className="open-build__progress-track"
-            role="progressbar"
-            aria-label="Tracked modifications installed"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-          >
-            <span style={{ width: `${progress}%` }} />
-          </div>
         </section>
 
         <dl className="open-build__costs">
