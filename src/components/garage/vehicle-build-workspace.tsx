@@ -41,7 +41,7 @@ export function VehicleBuildWorkspace({
   timelineError,
 }: VehicleBuildWorkspaceProps) {
   const [isAddModOpen, setIsAddModOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<ModStatus | null>(null);
+  const [statusFilter, setStatusFilter] = useState<ModStatus>("Wishlist");
   const [activeSection, setActiveSection] =
     useState<ActiveBuildSection>("inventory");
   const vehicleName =

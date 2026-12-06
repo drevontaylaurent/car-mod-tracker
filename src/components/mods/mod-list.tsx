@@ -15,8 +15,8 @@ const categoryLabels: Record<ModCategoryGroupId, string> = {
 
 interface ModListProps {
   mods: Mod[];
-  statusFilter: ModStatus | null;
-  onStatusFilterChange: (status: ModStatus | null) => void;
+  statusFilter: ModStatus;
+  onStatusFilterChange: (status: ModStatus) => void;
 }
 
 export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListProps) {
@@ -30,9 +30,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
     Installed: mods.filter((mod) => mod.status === "Installed").length,
   };
 
-  const statusFilteredMods = mods.filter(
-    (mod) => !statusFilter || mod.status === statusFilter,
-  );
+  const statusFilteredMods = mods.filter((mod) => mod.status === statusFilter);
   const selectedGroup = categoryGroups.find(
     (group) => group.id === categoryFilter,
   );
@@ -50,7 +48,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Wishlist"}
           aria-label={`Wishlist modifications: ${statusCounts.Wishlist}`}
-          onClick={() => onStatusFilterChange(statusFilter === "Wishlist" ? null : "Wishlist")}
+          onClick={() => onStatusFilterChange("Wishlist")}
           className="open-build__status-filter-button"
           data-status="Wishlist"
           data-active={statusFilter === "Wishlist"}
@@ -62,7 +60,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Ordered"}
           aria-label={`Ordered modifications: ${statusCounts.Ordered}`}
-          onClick={() => onStatusFilterChange(statusFilter === "Ordered" ? null : "Ordered")}
+          onClick={() => onStatusFilterChange("Ordered")}
           className="open-build__status-filter-button"
           data-status="Ordered"
           data-active={statusFilter === "Ordered"}
@@ -74,7 +72,7 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
           type="button"
           aria-pressed={statusFilter === "Installed"}
           aria-label={`Installed modifications: ${statusCounts.Installed}`}
-          onClick={() => onStatusFilterChange(statusFilter === "Installed" ? null : "Installed")}
+          onClick={() => onStatusFilterChange("Installed")}
           className="open-build__status-filter-button"
           data-status="Installed"
           data-active={statusFilter === "Installed"}
