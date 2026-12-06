@@ -7,6 +7,7 @@ import { GarageBottomNavigation } from "@/components/garage/garage-bottom-naviga
 import { GarageFleetSummary } from "@/components/garage/garage-fleet-summary";
 import { GarageHomeHeader } from "@/components/garage/garage-home-header";
 import { GarageVehicleCarousel } from "@/components/garage/garage-vehicle-carousel";
+import { VehicleVisual } from "@/components/garage/vehicle-visual";
 import type { GarageModSummary } from "@/types/garage";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
 
@@ -43,6 +44,16 @@ export function GarageDashboard({
       ? matchingIndex
       : Math.min(selection.index, Math.max(vehicles.length - 1, 0));
   const selectedVehicle = vehicles[selectedIndex];
+  const selectedVehicleName =
+    selectedVehicle?.nickname ||
+    [
+      selectedVehicle?.year,
+      selectedVehicle?.make,
+      selectedVehicle?.model,
+    ]
+      .filter(Boolean)
+      .join(" ") ||
+    "Vehicle profile";
 
   const handleBeforeDelete = (vehicleId: string) => {
     const deletedIndex = vehicles.findIndex((vehicle) => vehicle.id === vehicleId);
@@ -55,6 +66,24 @@ export function GarageDashboard({
 
   return (
     <main className="garage-hub">
+      {selectedVehicle && (
+        <div className="garage-hub__showroom" aria-hidden="true">
+          {selectedVehicle.photoUrl && (
+            <div className="garage-hub__showroom-backdrop">
+              <VehicleVisual
+                vehicleName={selectedVehicleName}
+                photoUrl={selectedVehicle.photoUrl}
+              />
+            </div>
+          )}
+          <div className="garage-hub__showroom-foreground">
+            <VehicleVisual
+              vehicleName={selectedVehicleName}
+              photoUrl={selectedVehicle.photoUrl}
+            />
+          </div>
+        </div>
+      )}
       <GarageHomeHeader onAddVehicle={() => setIsFormOpen(true)} />
 
       <div className="garage-hub__content">

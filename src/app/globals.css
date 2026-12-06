@@ -3062,16 +3062,100 @@
   }
 
   .garage-hub {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
     min-height: 100dvh;
     overflow-x: hidden;
-    background:
-      radial-gradient(circle at 50% 14rem, rgb(201 243 65 / 4%), transparent 20rem),
-      var(--background);
+    isolation: isolate;
+    background: var(--background);
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     color: var(--foreground);
   }
 
+  .garage-hub__showroom {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--background);
+    pointer-events: none;
+  }
+
+  .garage-hub__showroom-backdrop,
+  .garage-hub__showroom-foreground {
+    position: absolute;
+    inset: 0;
+  }
+
+  .garage-hub__showroom-backdrop {
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .garage-hub__showroom-backdrop > .vehicle-visual,
+  .garage-hub__showroom-foreground > .vehicle-visual {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--background);
+  }
+
+  .garage-hub__showroom-backdrop .vehicle-visual__photo {
+    object-fit: cover;
+    object-position: center;
+    filter: blur(14px) brightness(0.48) saturate(0.8);
+    transform: scale(1.06);
+  }
+
+  .garage-hub__showroom-foreground {
+    z-index: 1;
+  }
+
+  .garage-hub__showroom-foreground .vehicle-visual__photo {
+    object-fit: contain;
+    object-position: center 55%;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 13%,
+      #000 29%,
+      #000 72%,
+      transparent 91%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 13%,
+      #000 29%,
+      #000 72%,
+      transparent 91%
+    );
+  }
+
+  .garage-hub__showroom::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgb(9 12 13 / 80%) 0%,
+      rgb(9 12 13 / 26%) 28%,
+      rgb(9 12 13 / 8%) 55%,
+      rgb(9 12 13 / 46%) 78%,
+      rgb(9 12 13 / 92%) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
   .garage-home-header {
+    position: relative;
+    z-index: 1;
     display: flex;
     min-height: 4.75rem;
     align-items: center;
@@ -3122,6 +3206,8 @@
   }
 
   .garage-hub__content {
+    position: relative;
+    z-index: 1;
     width: min(100%, 48rem);
     margin-inline: auto;
     padding: 1rem 1rem 0;
@@ -3261,6 +3347,15 @@
     border: 1px solid var(--border-strong);
     border-radius: 1.15rem;
     background: var(--surface-primary);
+  }
+
+  .garage-carousel__slide[aria-hidden="false"] .vehicle-hub-card {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .garage-carousel__slide[aria-hidden="false"] .vehicle-hub-card__visual-link {
+    visibility: hidden;
   }
 
   .vehicle-hub-card__hero {
