@@ -8787,10 +8787,10 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__telemetry-primary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
-.open-build__progress-heading {
+.open-build__progress {
   grid-column: 1 / -1;
 }
 
@@ -8815,9 +8815,8 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__costs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-column: 1 / -1;
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 1rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
 }
 
 .open-build__costs > div {
@@ -9639,4 +9638,44 @@ button.open-build__diagnostic-severity:disabled {
   .build-header__inner {
     padding-inline: 1rem;
   }
+}
+
+.open-build__progress-heading .technical-label {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.open-build__progress-percent {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+}
+
+.open-build__costs {
+  gap: 0;
+}
+
+.open-build__costs > div {
+  min-width: 0;
+}
+
+.open-build__costs > div + div {
+  padding-left: 1rem;
+}
+
+.open-build__costs .technical-label {
+  color: var(--text-muted);
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.open-build__cost {
+  overflow-wrap: normal;
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.3rem, 3.8vw, 1.8rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
