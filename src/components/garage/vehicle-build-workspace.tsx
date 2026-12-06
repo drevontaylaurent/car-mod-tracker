@@ -15,13 +15,16 @@ import { VehicleProfilePanel } from "@/components/garage/vehicle-profile-panel";
 import { VehicleDiagnosticTracker } from "@/components/diagnostics/vehicle-diagnostic-tracker";
 import { BuildTimeline } from "@/components/timeline/build-timeline";
 import type { BuildPhase } from "@/types/build-timeline";
+import type { GarageModSummary } from "@/types/garage";
 import type { Mod, ModStatus } from "@/types/database";
 import type { VehicleDiagnostic } from "@/types/diagnostics";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
 
 interface VehicleBuildWorkspaceProps {
   vehicle: VehicleWithMedia;
+  otherVehicles: VehicleWithMedia[];
   mods: Mod[];
+  modSummaries: GarageModSummary[];
   diagnostics: VehicleDiagnostic[] | null;
   diagnosticsError: string | null;
   phases: BuildPhase[] | null;
@@ -30,7 +33,9 @@ interface VehicleBuildWorkspaceProps {
 
 export function VehicleBuildWorkspace({
   vehicle,
+  otherVehicles,
   mods,
+  modSummaries,
   diagnostics,
   diagnosticsError,
   phases,
@@ -55,8 +60,9 @@ export function VehicleBuildWorkspace({
   return (
     <>
     <BuildHeader
-      isAddModOpen={isAddModOpen}
-      onAddMod={() => setIsAddModOpen(true)}
+      vehicle={vehicle}
+      otherVehicles={otherVehicles}
+      modSummaries={modSummaries}
     />
     <div className="build-page__container mx-auto px-5 py-6 sm:px-8 sm:py-10">
     <section
