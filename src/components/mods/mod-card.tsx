@@ -73,26 +73,34 @@ export function ModCard({ mod }: ModCardProps) {
         <p className="open-build__part-cost">
           {currencyFormatter.format(mod.cost)}
         </p>
-      </div>
-      {status === "Wishlist" ? (
-        <div className="open-build__wishlist-actions">
-          {statusBadge}
-          {purchaseLink}
-        </div>
-      ) : (
-        <>
-          {statusBadge}
-          {purchaseLink}
-        </>
-      )}
-      <div className="open-build__part-extra">
-        {mod.install_date && (
+        {status !== "Wishlist" && mod.install_date && (
           <p className="open-build__part-date">
             <span className="technical-label">Install date / </span>
             <time dateTime={mod.install_date}>{mod.install_date}</time>
           </p>
         )}
-        {mod.notes && (
+        {status !== "Wishlist" && mod.notes && (
+          <p className="open-build__part-notes">{mod.notes}</p>
+        )}
+      </div>
+      <div
+        className={
+          status === "Wishlist"
+            ? "open-build__wishlist-actions"
+            : "open-build__mod-actions"
+        }
+      >
+        {statusBadge}
+        {purchaseLink}
+      </div>
+      <div className="open-build__part-extra">
+        {status === "Wishlist" && mod.install_date && (
+          <p className="open-build__part-date">
+            <span className="technical-label">Install date / </span>
+            <time dateTime={mod.install_date}>{mod.install_date}</time>
+          </p>
+        )}
+        {status === "Wishlist" && mod.notes && (
           <p className="open-build__part-notes">{mod.notes}</p>
         )}
       </div>
