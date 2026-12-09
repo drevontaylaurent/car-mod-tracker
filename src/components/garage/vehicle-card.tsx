@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { deleteVehicle } from "@/actions/vehicles";
 import { EditVehicleModal } from "@/components/garage/edit-vehicle-modal";
 import { VehicleVisual } from "@/components/garage/vehicle-visual";
 import type { GarageModSummary } from "@/types/garage";
@@ -25,7 +24,6 @@ export function VehicleCard({
   onSelect,
   onBeforeDelete,
 }: VehicleCardProps) {
-  const [state, formAction, isPending] = useActionState(deleteVehicle, undefined);
   const [isEditing, setIsEditing] = useState(false);
   const title =
     vehicle.nickname ||
@@ -75,23 +73,17 @@ export function VehicleCard({
               <button type="button" onClick={() => setIsEditing(true)}>
                 Edit Vehicle
               </button>
-              <form action={formAction} onSubmit={onBeforeDelete}>
-                <input type="hidden" name="vehicleId" value={vehicle.id} />
-                <button type="submit" disabled={isPending}>
-                  {isPending ? "Removing..." : "Remove"}
-                </button>
-              </form>
             </div>
           </details>
         )}
       </article>
-      {state && !state.success && (
-        <p role="alert" className="state-message" data-tone="error">
-          {state.error}
-        </p>
-      )}
       {isEditing && (
-        <EditVehicleModal vehicle={vehicle} onClose={() => setIsEditing(false)} />
+        <EditVehicleModal
+          vehicle={vehicle}
+          allowDelete
+          onBeforeDelete={onBeforeDelete}
+          onClose={() => setIsEditing(false)}
+        />
       )}
     </>
   );

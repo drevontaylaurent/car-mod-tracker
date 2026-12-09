@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { EditVehicleModal } from "@/components/garage/edit-vehicle-modal";
-import { VehicleSpecsSheet } from "@/components/garage/vehicle-specs-sheet";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
 
 interface GarageSpecsControlProps {
@@ -10,7 +9,7 @@ interface GarageSpecsControlProps {
 }
 
 export function GarageSpecsControl({ vehicle }: GarageSpecsControlProps) {
-  const [panel, setPanel] = useState<"closed" | "specs" | "edit">("closed");
+  const [panel, setPanel] = useState<"closed" | "edit">("closed");
   const closePanel = useCallback(() => setPanel("closed"), []);
 
   return (
@@ -20,19 +19,16 @@ export function GarageSpecsControl({ vehicle }: GarageSpecsControlProps) {
         className="garage-home-header__specs"
         aria-haspopup={vehicle ? "dialog" : undefined}
         disabled={!vehicle}
-        onClick={() => setPanel("specs")}
+        onClick={() => setPanel("edit")}
       >
-        Specs &amp; VIN
+        Edit Vehicle
       </button>
-      {vehicle && panel === "specs" && (
-        <VehicleSpecsSheet
-          vehicle={vehicle}
-          onClose={closePanel}
-          onEdit={() => setPanel("edit")}
-        />
-      )}
       {vehicle && panel === "edit" && (
-        <EditVehicleModal vehicle={vehicle} onClose={closePanel} />
+        <EditVehicleModal
+          vehicle={vehicle}
+          allowDelete
+          onClose={closePanel}
+        />
       )}
     </>
   );

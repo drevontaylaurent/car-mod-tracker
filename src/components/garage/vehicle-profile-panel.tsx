@@ -53,7 +53,7 @@ export function VehicleProfilePanel({
                 strokeWidth="1.2"
               />
             </svg>
-            <span>Specs &amp; VIN</span>
+            <span>Vehicle Details</span>
         </button>
         <VehicleObdChip
           diagnostics={diagnostics}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { updateVehicle } from "@/actions/vehicles";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { deleteVehicle, updateVehicle } from "@/actions/vehicles";
 import { VehicleFields } from "@/components/garage/vehicle-fields";
 import { VehiclePhotoManager } from "@/components/garage/vehicle-photo-manager";
 import type { VehicleWithMedia } from "@/types/vehicle-media";
@@ -9,6 +10,8 @@ import type { VehicleWithMedia } from "@/types/vehicle-media";
 interface EditVehicleModalProps {
   vehicle: VehicleWithMedia;
   onClose: () => void;
+  allowDelete?: boolean;
+  onBeforeDelete?: () => void;
 }
 
 const noop = () => {};
@@ -16,8 +19,15 @@ const noop = () => {};
 export function EditVehicleModal({
   vehicle,
   onClose,
+  allowDelete = false,
+  onBeforeDelete,
 }: EditVehicleModalProps) {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(updateVehicle, undefined);
+  const [deleteState, deleteFormAction, isDeleting] = useActionState(
+    deleteVehicle,
+    undefined,
+  );
   const [vin, setVin] = useState(vehicle.vin ?? "");
   const [year, setYear] = useState(vehicle.year?.toString() ?? "");
   const [make, setMake] = useState(vehicle.make ?? "");
@@ -28,6 +38,18 @@ export function EditVehicleModal({
     vehicle.nickname ||
     [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ") ||
     "Vehicle profile";
+  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] =
+    useState(false);
+  const isBusy = isPending || isDeleting;
+
+  useEffect(() => {
+    if (!deleteState?.success) {
+      return;
+    }
+
+    onClose();
+    router.refresh();
+  }, [deleteState, onClose, router]);
 
   function handleYearChange(value: string) {
     setYear(value);
@@ -74,7 +96,7 @@ export function EditVehicleModal({
           <button
             type="button"
             onClick={onClose}
-            disabled={isPending}
+            disabled={isBusy}
             aria-label="Cancel editing vehicle"
             className="button-ghost h-11 w-11 shrink-0 p-0 text-lg"
           >
@@ -118,14 +140,14 @@ export function EditVehicleModal({
             <button
               type="button"
               onClick={onClose}
-              disabled={isPending}
+              disabled={isBusy}
               className="button-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isBusy}
               className="button-primary"
             >
               {isPending ? "Saving changes..." : "Save Changes"}
@@ -139,6 +161,85 @@ export function EditVehicleModal({
           hasPhoto={Boolean(vehicle.photo_path)}
           photoUrl={vehicle.photoUrl}
         />
+        {allowDelete && (
+          <section
+            className="mt-8 border-t border-red-500/30 pt-5"
+            aria-labelledby="delete-vehicle-section-heading"
+          >
+            <h3
+              id="delete-vehicle-section-heading"
+              className="text-sm font-semibold text-red-200"
+            >
+              Delete Vehicle
+            </h3>
+            {!isDeleteConfirmationOpen ? (
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-zinc-400">
+                  Remove this vehicle from your garage.
+                </p>
+                <button
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="delete-vehicle-confirmation"
+                  disabled={isBusy}
+                  onClick={() => setIsDeleteConfirmationOpen(true)}
+                  className="button-secondary border-red-500/50 text-red-200 hover:border-red-400 hover:text-white"
+                >
+                  Delete Vehicle
+                </button>
+              </div>
+            ) : (
+              <div
+                id="delete-vehicle-confirmation"
+                role="group"
+                aria-labelledby="delete-vehicle-confirmation-heading"
+                className="mt-3 border-l-2 border-red-500 pl-4"
+              >
+                <h4
+                  id="delete-vehicle-confirmation-heading"
+                  className="text-sm font-semibold text-white"
+                >
+                  Delete {vehicleName}?
+                </h4>
+                <p className="mt-1 text-sm text-zinc-300">
+                  This will permanently delete {vehicleName}. This action
+                  cannot be undone.
+                </p>
+                {deleteState && !deleteState.success && (
+                  <p
+                    role="alert"
+                    className="state-message mt-3"
+                    data-tone="error"
+                  >
+                    {deleteState.error}
+                  </p>
+                )}
+                <form
+                  action={deleteFormAction}
+                  onSubmit={() => onBeforeDelete?.()}
+                  className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"
+                >
+                  <input type="hidden" name="vehicleId" value={vehicle.id} />
+                  <button
+                    type="button"
+                    onClick={() => setIsDeleteConfirmationOpen(false)}
+                    disabled={isDeleting}
+                    className="button-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isBusy}
+                    className="rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isDeleting ? "Deleting..." : "Confirm Delete"}
+                  </button>
+                </form>
+              </div>
+            )}
+          </section>
+        )}
       </section>
     </div>
   );

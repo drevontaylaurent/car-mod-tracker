@@ -9964,6 +9964,7 @@ button.open-build__diagnostic-severity:disabled {
 .open-build__mod-rows:has(.open-build__mod-row[data-status="Wishlist"]) {
   gap: 0.625rem;
   margin-top: 0.75rem;
+  padding-bottom: 110px;
 }
 
 .open-build__mod-row[data-status="Ordered"] {
