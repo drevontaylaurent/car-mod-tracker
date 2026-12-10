@@ -13,9 +13,9 @@ const DIAGNOSTIC_FILTERS: readonly Exclude<DiagnosticFilter, "all">[] = [
 ];
 
 const FILTER_LABELS: Record<Exclude<DiagnosticFilter, "all">, string> = {
-  critical: "CRITICAL",
-  minor: "MINOR",
-  fixed: "FIXED",
+  critical: "Critical",
+  minor: "Minor",
+  fixed: "Fixed",
 };
 
 const EMPTY_MESSAGES: Record<Exclude<DiagnosticFilter, "all">, string> = {
@@ -68,7 +68,7 @@ export function VehicleDiagnosticTracker({
   return (
     <section
       className="open-build__diagnostics"
-      aria-labelledby="diagnostic-tracker-heading"
+      aria-label="OBD-II Diagnostics"
     >
       <DiagnosticTrackerHeader
         vehicleId={vehicleId}
@@ -83,7 +83,7 @@ export function VehicleDiagnosticTracker({
       ) : (
         <>
           <div
-            className="open-build__diagnostic-filters"
+            className="open-build__diagnostic-filters open-build__status-filters"
             role="group"
             aria-label="Filter diagnostic codes"
           >
@@ -91,7 +91,7 @@ export function VehicleDiagnosticTracker({
               <button
                 key={filter}
                 type="button"
-                className="open-build__diagnostic-filter"
+                className="open-build__diagnostic-filter open-build__status-filter-button"
                 data-filter={filter}
                 aria-label={`${FILTER_LABELS[filter]} diagnostic codes: ${counts[filter]}`}
                 aria-pressed={activeFilter === filter}
@@ -100,8 +100,8 @@ export function VehicleDiagnosticTracker({
                 <span className="open-build__diagnostic-filter-label">
                   {FILTER_LABELS[filter]}
                 </span>
-                <span className="open-build__diagnostic-filter-count">
-                  {counts[filter]}
+                <span className="open-build__diagnostic-filter-count open-build__status-filter-count">
+                  ({counts[filter]})
                 </span>
               </button>
             ))}

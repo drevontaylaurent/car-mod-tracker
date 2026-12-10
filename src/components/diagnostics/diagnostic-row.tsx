@@ -10,9 +10,6 @@ export function DiagnosticRow({
   vehicleId,
   diagnostic,
 }: DiagnosticRowProps) {
-  const isResolved = diagnostic.status === "resolved";
-  const statusLabel = isResolved ? "Fixed" : "Active";
-
   return (
     <li
       className="open-build__diagnostic-row"
@@ -45,18 +42,13 @@ export function DiagnosticRow({
             >
               {diagnostic.code}
             </strong>
-
-            <span className="open-build__diagnostic-status-text">
-              {statusLabel}
-            </span>
           </div>
 
-            {(diagnostic.description || diagnostic.notes) && (
-              <span className="open-build__diagnostic-notes">
-                {diagnostic.description || diagnostic.notes}
-              </span>
-            )}
-
+          {(diagnostic.description || diagnostic.notes) && (
+            <span className="open-build__diagnostic-notes">
+              {diagnostic.description || diagnostic.notes}
+            </span>
+          )}
         </div>
 
         <DiagnosticRowControls
@@ -65,14 +57,13 @@ export function DiagnosticRow({
         />
       </div>
 
-      {isResolved && diagnostic.resolved_at && (
-        <time
-          className="open-build__diagnostic-fixed-date"
-          dateTime={diagnostic.resolved_at}
-        >
-          {diagnostic.resolved_at.slice(0, 10)}
+      <footer className="open-build__diagnostic-logged-date">
+        <span>LOGGED ON</span>
+        <span aria-hidden="true">/</span>
+        <time dateTime={diagnostic.created_at}>
+          {diagnostic.created_at.slice(0, 10)}
         </time>
-      )}
+      </footer>
     </li>
   );
 }

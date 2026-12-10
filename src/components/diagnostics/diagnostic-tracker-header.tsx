@@ -17,9 +17,6 @@ export function DiagnosticTrackerHeader({
   return (
     <>
       <header className="open-build__diagnostic-heading">
-        <div className="open-build__diagnostic-title">
-          <h2 id="diagnostic-tracker-heading" className="sr-only">OBD-II Diagnostic Tracker</h2>
-        </div>
         {canAdd && (
           <button
             type="button"
