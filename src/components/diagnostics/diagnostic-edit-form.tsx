@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { updateVehicleDiagnostic } from "@/actions/diagnostics";
+import { DiagnosticDeleteControl } from "@/components/diagnostics/diagnostic-delete-control";
 import { SheetDialog } from "@/components/ui/sheet-dialog";
 import {
   DIAGNOSTIC_SEVERITIES,
@@ -173,6 +174,13 @@ export function DiagnosticEditForm({
             {errorMessage}
           </p>
         )}
+
+        <DiagnosticDeleteControl
+          vehicleId={vehicleId}
+          diagnostic={diagnostic}
+          disabled={isSaving}
+          onClose={onClose}
+        />
 
         <div className="add-mod__actions add-mod__wide">
           <button
