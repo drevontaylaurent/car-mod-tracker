@@ -81,15 +81,16 @@ export function BuildPhaseCard({
             <p className="build-timeline__phase-index">
               PHASE {phase.position + 1} / {phaseIds.length}
             </p>
-            <h3>{getPhaseTitle(phase)}</h3>
+            <h3>
+              {getPhaseTitle(phase)}
+              {displayStatus === "completed" && " — Completed"}
+            </h3>
+            <div className="build-timeline__phase-cost">
+              <span>Total Cost:</span>
+              <strong>{currencyFormatter.format(metrics.trackedCost)}</strong>
+            </div>
           </div>
           <div className="build-timeline__phase-header-actions">
-            <div className="build-timeline__phase-cost">
-              <strong>{currencyFormatter.format(metrics.trackedCost)}</strong>
-              <span>
-                {phase.status === "completed" ? "Total Cost" : "Est. Cost"}
-              </span>
-            </div>
             <span className="build-timeline__phase-status" data-status={displayStatus}>
               {displayStatusLabel}
             </span>
@@ -171,6 +172,7 @@ export function BuildPhaseCard({
           <AssignModificationControl
             vehicleId={vehicleId}
             phaseId={phase.id}
+            phaseName={getPhaseTitle(phase)}
             availableMods={availableMods}
           />
         </div>

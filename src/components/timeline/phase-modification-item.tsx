@@ -98,22 +98,13 @@ export function PhaseModificationItem({
         }
       }}
     >
-      {mod.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className="build-timeline__mod-image"
-          src={mod.photoUrl}
-          alt={`Photo for ${mod.part_name}`}
-        />
-      ) : (
         <span
           className="build-timeline__mod-marker"
-          data-status={mod.status}
+          data-status={status}
           aria-hidden="true"
         >
-          {mod.status === "Installed" ? "✓" : mod.category.slice(0, 1)}
+          {status === "Installed" ? "✓" : "•"}
         </span>
-      )}
       <div className="build-timeline__mod-info">
         <div className="build-timeline__mod-name-price">
           <strong>{mod.part_name}</strong>
@@ -121,10 +112,6 @@ export function PhaseModificationItem({
             {currencyFormatter.format(mod.cost)}
           </strong>
         </div>
-        <span>{[mod.brand, mod.category].filter(Boolean).join(" · ")}</span>
-        <span className="build-timeline__mod-status" data-status={status}>
-          {status}
-        </span>
       </div>
       <div className="build-timeline__mod-actions">
         <label>

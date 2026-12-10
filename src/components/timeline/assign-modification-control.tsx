@@ -9,12 +9,14 @@ import type { Mod } from "@/types/database";
 interface AssignModificationControlProps {
   vehicleId: string;
   phaseId: string;
+  phaseName: string;
   availableMods: Mod[];
 }
 
 export function AssignModificationControl({
   vehicleId,
   phaseId,
+  phaseName,
   availableMods,
 }: AssignModificationControlProps) {
   const [search, setSearch] = useState("");
@@ -93,6 +95,17 @@ export function AssignModificationControl({
     setSuccessMessage(null);
   }
 
+  function closeAssignment() {
+    if (isAssigning) {
+      return;
+    }
+    setIsOpen(false);
+    setSelectedModIds([]);
+    setSearch("");
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  }
+
   return (
     <div className="build-timeline__assign">
       {availableMods.length > 0 ? (
@@ -104,41 +117,85 @@ export function AssignModificationControl({
             aria-controls={isOpen ? availableModsId : undefined}
             onClick={() => setIsOpen((open) => !open)}
           >
-            <span>{isOpen ? "−" : "+"} Add Mods</span>
-            <span>
-              {selectedModIds.length > 0
-                ? `${selectedModIds.length} selected`
-                : `${availableMods.length} available`}
-            </span>
+            <span>+ Add Mods to Phase</span>
           </button>
           {isOpen && (
-            <div id={availableModsId} className="build-timeline__assign-panel">
-              <label className="build-timeline__mod-search">
-                <span className="sr-only">Search Mod Inventory</span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.currentTarget.value)}
-                  placeholder="Search unassigned inventory..."
-                  disabled={isAssigning}
-                />
-              </label>
-              <AvailableModificationList
-                mods={filteredMods}
-                selectedModIds={selectedModIds}
-                disabled={isAssigning}
-                onToggle={toggleSelected}
-              />
-              <button
-                type="button"
-                className="button-primary"
-                onClick={() => void handleAssign()}
-                disabled={isAssigning || selectedModIds.length === 0}
+            <div
+              className="build-timeline__assign-overlay"
+              onClick={closeAssignment}
+            >
+              <section
+                id={availableModsId}
+                className="build-timeline__assign-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={`phase-assignment-heading-${phaseId}`}
+                onClick={(event) => event.stopPropagation()}
               >
-                {isAssigning
-                  ? "ADDING MODIFICATIONS..."
-                  : `ADD ${selectedModIds.length || ""} SELECTED MOD${selectedModIds.length === 1 ? "" : "S"}`}
-              </button>
+                <header className="build-timeline__assign-panel-header">
+                  <div>
+                    <p className="build-timeline__assign-eyebrow">
+                      PHASE ASSIGNMENT
+                    </p>
+                    <h2 id={`phase-assignment-heading-${phaseId}`}>
+                      Assign Mods <span aria-hidden="true">•</span> {phaseName}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="build-timeline__assign-close"
+                    aria-label="Close phase assignment"
+                    onClick={closeAssignment}
+                    disabled={isAssigning}
+                  >
+                    X
+                  </button>
+                </header>
+                <label className="build-timeline__mod-search">
+                  <span className="sr-only">Search Mod Inventory</span>
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.currentTarget.value)}
+                    placeholder="Search unassigned inventory..."
+                    disabled={isAssigning}
+                  />
+                </label>
+                <AvailableModificationList
+                  mods={filteredMods}
+                  selectedModIds={selectedModIds}
+                  disabled={isAssigning}
+                  onToggle={toggleSelected}
+                />
+                {errorMessage && (
+                  <p role="alert" className="build-timeline__error">
+                    {errorMessage}
+                  </p>
+                )}
+                {successMessage && (
+                  <p role="status" className="build-timeline__success">
+                    {successMessage}
+                  </p>
+                )}
+                <footer className="build-timeline__assign-actions">
+                  <button
+                    type="button"
+                    className="button-secondary"
+                    onClick={closeAssignment}
+                    disabled={isAssigning}
+                  >
+                    CANCEL
+                  </button>
+                  <button
+                    type="button"
+                    className="button-primary"
+                    onClick={() => void handleAssign()}
+                    disabled={isAssigning || selectedModIds.length === 0}
+                  >
+                    {isAssigning ? "ADDING MODIFICATIONS..." : "UPDATE PHASE"}
+                  </button>
+                </footer>
+              </section>
             </div>
           )}
         </>
@@ -146,16 +203,6 @@ export function AssignModificationControl({
         <p className="build-timeline__no-mods">
           No unassigned modifications. Add parts in Mod Inventory or unassign
           one from another phase.
-        </p>
-      )}
-      {errorMessage && (
-        <p role="alert" className="build-timeline__error">
-          {errorMessage}
-        </p>
-      )}
-      {successMessage && (
-        <p role="status" className="build-timeline__success">
-          {successMessage}
         </p>
       )}
     </div>
