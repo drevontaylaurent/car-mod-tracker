@@ -46,11 +46,16 @@ export function VehicleBuildWorkspace({
     useState<ActiveBuildSection>("inventory");
   const [isVehicleDetailsOpen, setIsVehicleDetailsOpen] = useState(false);
   const headerElementRef = useRef<HTMLElement | null>(null);
-  const floatingAddButtonRef = useRef<HTMLButtonElement | null>(null);
+  const bottomControlsRef = useRef<HTMLDivElement | null>(null);
   const vehicleName =
     vehicle.nickname ||
     [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ") ||
     "Vehicle build";
+  const activeDiagnosticCount =
+    diagnostics && !diagnosticsError
+      ? diagnostics.filter((diagnostic) => diagnostic.status !== "resolved")
+          .length
+      : 0;
   const closeAddMod = useCallback(() => setIsAddModOpen(false), []);
   const closeVehicleDetails = useCallback(
     () => setIsVehicleDetailsOpen(false),
@@ -75,8 +80,8 @@ export function VehicleBuildWorkspace({
         "build-header--hidden",
         hidden,
       );
-      floatingAddButtonRef.current?.classList.toggle(
-        "open-build__floating-add--hidden",
+      bottomControlsRef.current?.classList.toggle(
+        "open-build__bottom-controls--hidden",
         hidden,
       );
     };
@@ -123,7 +128,6 @@ export function VehicleBuildWorkspace({
       className="build-experience"
       aria-label={`Build experience for ${vehicleName}`}
     >
-      <h1 className="sr-only">Vehicle build: {vehicleName}</h1>
       <div className="open-build__hero">
         <VehicleMediaStage
           vehicleName={vehicleName}
@@ -140,11 +144,24 @@ export function VehicleBuildWorkspace({
 
       <BuildSummary mods={mods} />
 
-      <BuildSectionNavigation
-        vehicleId={vehicle.id}
-        activeSection={activeSection}
-        onActiveSectionChange={setActiveSection}
-      />
+      <div className="open-build__bottom-controls" ref={bottomControlsRef}>
+        <BuildSectionNavigation
+          vehicleId={vehicle.id}
+          activeSection={activeSection}
+          activeDiagnosticCount={activeDiagnosticCount}
+          onActiveSectionChange={setActiveSection}
+        />
+        {!isAddModOpen && (
+          <button
+            type="button"
+            className="open-build__bottom-add"
+            onClick={() => setIsAddModOpen(true)}
+            aria-label="Add Mod"
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+        )}
+      </div>
 
       <section
         id={`build-${vehicle.id}-inventory-panel`}
@@ -198,18 +215,6 @@ export function VehicleBuildWorkspace({
           onOpenInventory={() => setActiveSection("inventory")}
         />
       </section>
-
-      {!isAddModOpen && (
-        <button
-          ref={floatingAddButtonRef}
-          type="button"
-          className="open-build__floating-add"
-          onClick={() => setIsAddModOpen(true)}
-          aria-label="Add Mod"
-        >
-          <span aria-hidden="true">+</span>
-        </button>
-      )}
 
       {isAddModOpen && (
         <AddModDialog

@@ -7,6 +7,7 @@ export type ActiveBuildSection = "inventory" | "diagnostics" | "timeline";
 interface BuildSectionNavigationProps {
   vehicleId: string;
   activeSection: ActiveBuildSection;
+  activeDiagnosticCount: number;
   onActiveSectionChange: (section: ActiveBuildSection) => void;
 }
 
@@ -28,6 +29,7 @@ const sectionIds: readonly ActiveBuildSection[] = [
 export function BuildSectionNavigation({
   vehicleId,
   activeSection,
+  activeDiagnosticCount,
   onActiveSectionChange,
 }: BuildSectionNavigationProps) {
   function handleKeyDown(
@@ -68,11 +70,21 @@ export function BuildSectionNavigation({
           role="tab"
           aria-selected={activeSection === section.id}
           aria-controls={`build-${vehicleId}-${section.id}-panel`}
+          aria-label={
+            section.id === "diagnostics" && activeDiagnosticCount > 0
+              ? `${section.label}, ${activeDiagnosticCount} active diagnostic codes`
+              : undefined
+          }
           tabIndex={activeSection === section.id ? 0 : -1}
           onClick={() => onActiveSectionChange(section.id)}
           onKeyDown={(event) => handleKeyDown(event, section.id)}
         >
           {section.label}
+          {section.id === "diagnostics" && activeDiagnosticCount > 0 && (
+            <span className="open-build__nav-badge" aria-hidden="true">
+              {activeDiagnosticCount}
+            </span>
+          )}
         </button>
       ))}
     </div>
