@@ -16,21 +16,22 @@ export function DiagnosticTrackerHeader({
 
   return (
     <>
-      <header className="open-build__diagnostic-heading">
-        {canAdd && (
-          <button
-            type="button"
-            className="open-build__diagnostic-add"
-            aria-expanded={isFormOpen}
-            aria-controls="diagnostic-create-form"
-            onClick={() => setIsFormOpen((open) => !open)}
-          >
-            {isFormOpen ? "Close" : "+ Code"}
-          </button>
-        )}
-      </header>
+      {canAdd && (
+        <button
+          type="button"
+          className="open-build__diagnostic-add"
+          aria-expanded={isFormOpen}
+          aria-controls="diagnostic-create-form"
+          onClick={() => setIsFormOpen((open) => !open)}
+        >
+          {isFormOpen ? "Close" : "+ Code"}
+        </button>
+      )}
       {canAdd && isFormOpen && (
-        <div id="diagnostic-create-form">
+        <div
+          id="diagnostic-create-form"
+          className="open-build__diagnostic-create-form"
+        >
           <CreateDiagnosticForm vehicleId={vehicleId} />
         </div>
       )}

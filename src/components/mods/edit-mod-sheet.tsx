@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { updateMod } from "@/actions/mods";
+import { deleteMod, updateMod } from "@/actions/mods";
 import { SheetDialog } from "@/components/ui/sheet-dialog";
 import { MOD_CATEGORY_GROUPS } from "@/lib/mod-categories";
 import { PURCHASE_URL_MAX_LENGTH } from "@/lib/purchase-url";
@@ -21,9 +21,33 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(updateMod, undefined);
   const [status, setStatus] = useState(mod.status);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const isLegacyCategory = !SELECTABLE_MOD_CATEGORIES.some(
     (category) => category === mod.category,
   );
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const result = await deleteMod(mod.id);
+      if (!result.success) {
+        setDeleteError(result.error);
+        return;
+      }
+
+      router.refresh();
+      onClose();
+    } catch (error) {
+      console.error("Could not delete vehicle modification.", error);
+      setDeleteError("Could not delete this modification. Please try again.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   useEffect(() => {
     if (state?.success) {
@@ -134,6 +158,55 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
           <p role="alert" className="state-message add-mod__wide" data-tone="error">
             {state.error}
           </p>
+        )}
+        {isDeleteConfirmOpen && (
+          <section
+            className="edit-sheet__delete-confirmation add-mod__wide"
+            role="alertdialog"
+            aria-labelledby="edit-mod-delete-title"
+            aria-describedby="edit-mod-delete-description"
+          >
+            <h3 id="edit-mod-delete-title">Delete {mod.part_name}?</h3>
+            <p id="edit-mod-delete-description">
+              This will permanently delete this modification. This action cannot be undone.
+            </p>
+            {deleteError && (
+              <p role="alert" className="state-message" data-tone="error">
+                {deleteError}
+              </p>
+            )}
+            <div className="add-mod__actions">
+              <button
+                type="button"
+                className="button-secondary"
+                disabled={isDeleting}
+                onClick={() => {
+                  setIsDeleteConfirmOpen(false);
+                  setDeleteError(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="edit-sheet__delete-permanent"
+                disabled={isDeleting}
+                onClick={handleDelete}
+              >
+                {isDeleting ? "Deleting..." : "Delete Mod Permanently"}
+              </button>
+            </div>
+          </section>
+        )}
+        {!isDeleteConfirmOpen && (
+          <button
+            type="button"
+            className="edit-sheet__delete-button add-mod__wide"
+            disabled={isPending}
+            onClick={() => setIsDeleteConfirmOpen(true)}
+          >
+            Delete Mod
+          </button>
         )}
         <div className="add-mod__actions add-mod__wide">
           <button

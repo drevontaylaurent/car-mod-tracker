@@ -8088,6 +8088,68 @@ button.open-build__diagnostic-severity:disabled {
   padding: 0 1rem 1rem;
 }
 
+.edit-sheet__delete-button,
+.edit-sheet__delete-permanent {
+  min-height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--status-danger) 48%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--status-danger) 9%, var(--surface-primary));
+  padding: 0.6rem 0.8rem;
+  color: var(--status-danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edit-sheet__delete-button {
+  justify-self: stretch;
+}
+
+.edit-sheet__delete-button:hover,
+.edit-sheet__delete-permanent:hover {
+  background: color-mix(in srgb, var(--status-danger) 16%, var(--surface-primary));
+}
+
+.edit-sheet__delete-button:focus-visible,
+.edit-sheet__delete-permanent:focus-visible {
+  outline: 2px solid var(--status-danger);
+  outline-offset: 2px;
+}
+
+.edit-sheet__delete-button:disabled,
+.edit-sheet__delete-permanent:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.edit-sheet__delete-confirmation {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--status-danger) 36%, var(--border-subtle));
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--status-danger) 5%, var(--surface-primary));
+  padding: 0.85rem;
+}
+
+.edit-sheet__delete-confirmation h3,
+.edit-sheet__delete-confirmation p {
+  margin: 0;
+}
+
+.edit-sheet__delete-confirmation h3 {
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+
+.edit-sheet__delete-confirmation > p:not([role="alert"]) {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.edit-sheet__delete-confirmation .add-mod__actions {
+  padding: 0;
+}
+
 .build-timeline__phase-header {
   gap: 0.5rem;
 }
@@ -10623,6 +10685,103 @@ button.open-build__diagnostic-severity:disabled {
 
 .open-build__diagnostic-row {
   cursor: pointer;
+}
+
+.open-build__diagnostic-controls {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.open-build__diagnostic-controls .open-build__diagnostic-add {
+  margin-left: auto;
+}
+
+.open-build__diagnostic-create-form {
+  flex: 1 0 100%;
+}
+
+.open-build__diagnostic-option-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.open-build__diagnostic-option-count[data-filter="minor"] {
+  color: var(--status-warning);
+}
+
+.open-build__diagnostic-option-count[data-filter="critical"] {
+  color: var(--status-danger);
+}
+
+.open-build__diagnostic-option-count[data-filter="fixed"] {
+  color: var(--status-success);
+}
+
+.open-build__diagnostic-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.open-build__diagnostic-identity {
+  gap: 0.65rem;
+}
+
+button.open-build__diagnostic-code {
+  display: inline-flex;
+  min-height: 1.75rem;
+  width: fit-content;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--status-warning) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-warning) 8%, transparent);
+  padding: 0.2rem 0.55rem;
+  color: var(--status-warning);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.82rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.open-build__diagnostic-code[data-severity="critical"]:not(
+    [data-status="resolved"]
+  ) {
+  border-color: color-mix(in srgb, var(--status-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--status-danger) 8%, transparent);
+  color: var(--status-danger);
+}
+
+button.open-build__diagnostic-code[data-severity="minor"]:not(
+    [data-status="resolved"]
+  ) {
+  border-color: color-mix(in srgb, var(--status-warning) 55%, transparent);
+  background: color-mix(in srgb, var(--status-warning) 8%, transparent);
+  color: var(--status-warning);
+}
+
+button.open-build__diagnostic-code[data-status="resolved"] {
+  border-color: color-mix(in srgb, var(--status-success) 55%, transparent);
+  background: color-mix(in srgb, var(--status-success) 8%, transparent);
+  color: var(--status-success);
+}
+
+button.open-build__diagnostic-code:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.open-build__diagnostic-notes {
+  overflow: visible;
+  color: #fff;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .build-timeline__phase-identity h3,
