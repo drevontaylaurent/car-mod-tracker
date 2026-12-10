@@ -4,14 +4,9 @@ import { useState } from "react";
 import { type Mod, type ModStatus } from "@/types/database";
 import { MOD_CATEGORY_GROUPS, type ModCategoryGroupId } from "@/lib/mod-categories";
 import { ModCard } from "@/components/mods/mod-card";
+import { ModListFilterControls } from "@/components/mods/mod-list-filter-controls";
 
 const categoryGroups = MOD_CATEGORY_GROUPS;
-const categoryLabels: Record<ModCategoryGroupId, string> = {
-  power: "Power",
-  interior: "Interior",
-  exterior: "Exterior",
-  maintenance: "Maintenance",
-};
 
 interface ModListProps {
   mods: Mod[];
@@ -48,66 +43,22 @@ export function ModList({ mods, statusFilter, onStatusFilterChange }: ModListPro
   const filteredMods = statusFilteredMods.filter(
     (mod) => !selectedGroup || selectedGroup.categories.includes(mod.category),
   );
+
+  const handleCategoryFilterClick = (
+    category: ModCategoryGroupId | "all",
+  ) => {
+    setCategoryFilter(category);
+  };
+
   return (
-    <section className="open-build__mod-list" aria-labelledby="mod-list-heading">
-      <h2 id="mod-list-heading" className="sr-only">
-        Mod Inventory
-      </h2>
-
-      <div className="open-build__status-filters" role="group" aria-label="Filter modifications by status">
-        <button
-          type="button"
-          aria-pressed={statusFilter === "Wishlist"}
-          aria-label={`Wishlist modifications: ${statusCounts.Wishlist}`}
-          onClick={() => handleStatusFilterClick("Wishlist")}
-          className="open-build__status-filter-button"
-          data-status="Wishlist"
-          data-active={statusFilter === "Wishlist"}
-        >
-          <span>Wish</span>
-          <span className="open-build__status-filter-count">({statusCounts.Wishlist})</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={statusFilter === "Ordered"}
-          aria-label={`Ordered modifications: ${statusCounts.Ordered}`}
-          onClick={() => handleStatusFilterClick("Ordered")}
-          className="open-build__status-filter-button"
-          data-status="Ordered"
-          data-active={statusFilter === "Ordered"}
-        >
-          <span>Ord</span>
-          <span className="open-build__status-filter-count">({statusCounts.Ordered})</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={statusFilter === "Installed"}
-          aria-label={`Installed modifications: ${statusCounts.Installed}`}
-          onClick={() => handleStatusFilterClick("Installed")}
-          className="open-build__status-filter-button"
-          data-status="Installed"
-          data-active={statusFilter === "Installed"}
-        >
-          <span>Inst</span>
-          <span className="open-build__status-filter-count">({statusCounts.Installed})</span>
-        </button>
-      </div>
-
-      <div className="open-build__category-strip" role="group" aria-label="Filter modifications by category">
-        {categoryGroups.map((group) => (
-          <button
-            key={group.id}
-            type="button"
-            aria-pressed={categoryFilter === group.id}
-            aria-label={categoryLabels[group.id]}
-            onClick={() => setCategoryFilter(group.id)}
-            className="open-build__category-filter"
-            data-active={categoryFilter === group.id}
-          >
-            <span>{categoryLabels[group.id]}</span>
-          </button>
-        ))}
-      </div>
+    <section className="open-build__mod-list">
+      <ModListFilterControls
+        statusFilter={statusFilter}
+        statusCounts={statusCounts}
+        onStatusSelect={handleStatusFilterClick}
+        categoryFilter={categoryFilter}
+        onCategorySelect={handleCategoryFilterClick}
+      />
 
       {filteredMods.length > 0 ? (
         <div className="open-build__mod-rows">

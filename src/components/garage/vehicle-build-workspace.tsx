@@ -157,7 +157,7 @@ export function VehicleBuildWorkspace({
         <section
           id="open-build-mod-inventory"
           className="open-build__inventory"
-          aria-labelledby="mod-list-heading"
+          aria-label="Mod Inventory"
         >
           <ModList
             mods={mods}
