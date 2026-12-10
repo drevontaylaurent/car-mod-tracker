@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BuildHeader } from "@/components/garage/build-header";
 import { AddModDialog } from "@/components/mods/add-mod-dialog";
 import { ModList } from "@/components/mods/mod-list";
@@ -44,11 +44,71 @@ export function VehicleBuildWorkspace({
   const [statusFilter, setStatusFilter] = useState<ModStatus>("Wishlist");
   const [activeSection, setActiveSection] =
     useState<ActiveBuildSection>("inventory");
+  const [isVehicleDetailsOpen, setIsVehicleDetailsOpen] = useState(false);
+  const headerElementRef = useRef<HTMLElement | null>(null);
+  const floatingAddButtonRef = useRef<HTMLButtonElement | null>(null);
   const vehicleName =
     vehicle.nickname ||
     [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ") ||
     "Vehicle build";
   const closeAddMod = useCallback(() => setIsAddModOpen(false), []);
+  const closeVehicleDetails = useCallback(
+    () => setIsVehicleDetailsOpen(false),
+    [],
+  );
+  const openVehicleDetails = useCallback(
+    () => setIsVehicleDetailsOpen(true),
+    [],
+  );
+  const setHeaderElement = useCallback((element: HTMLElement | null) => {
+    headerElementRef.current = element;
+  }, []);
+
+  useEffect(() => {
+    const scrollElement = document.scrollingElement;
+    if (!scrollElement) return;
+
+    let lastScrollTop = scrollElement.scrollTop;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const setHidden = (hidden: boolean) => {
+      headerElementRef.current?.classList.toggle(
+        "build-header--hidden",
+        hidden,
+      );
+      floatingAddButtonRef.current?.classList.toggle(
+        "open-build__floating-add--hidden",
+        hidden,
+      );
+    };
+    const handleScroll = () => {
+      const scrollTop = scrollElement.scrollTop;
+      const scrollDelta = scrollTop - lastScrollTop;
+
+      if (scrollTop <= 0) {
+        setHidden(false);
+      } else if (scrollDelta > 1) {
+        setHidden(true);
+      } else if (scrollDelta < -1) {
+        setHidden(false);
+      }
+
+      lastScrollTop = scrollTop;
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        setHidden(false);
+        idleTimer = null;
+      }, 850);
+    };
+
+    setHidden(false);
+    document.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      document.removeEventListener("scroll", handleScroll);
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      setHidden(false);
+    };
+  }, []);
 
   return (
     <>
@@ -56,6 +116,7 @@ export function VehicleBuildWorkspace({
       vehicle={vehicle}
       otherVehicles={otherVehicles}
       modSummaries={modSummaries}
+      onHeaderElement={setHeaderElement}
     />
     <div className="build-page__container mx-auto px-5 py-6 sm:px-8 sm:py-10">
     <section
@@ -67,19 +128,17 @@ export function VehicleBuildWorkspace({
         <VehicleMediaStage
           vehicleName={vehicleName}
           photoUrl={vehicle.photoUrl}
-        >
-          <VehicleProfilePanel
-            vehicle={vehicle}
-            diagnostics={diagnostics}
-            diagnosticsError={diagnosticsError}
-            onOpenDiagnostics={() => setActiveSection("diagnostics")}
-          />
-        </VehicleMediaStage>
+          onOpenDetails={openVehicleDetails}
+        />
       </div>
 
-      <BuildSummary
-        mods={mods}
+      <VehicleProfilePanel
+        vehicle={vehicle}
+        isOpen={isVehicleDetailsOpen}
+        onClose={closeVehicleDetails}
       />
+
+      <BuildSummary mods={mods} />
 
       <BuildSectionNavigation
         vehicleId={vehicle.id}
@@ -142,6 +201,7 @@ export function VehicleBuildWorkspace({
 
       {!isAddModOpen && (
         <button
+          ref={floatingAddButtonRef}
           type="button"
           className="open-build__floating-add"
           onClick={() => setIsAddModOpen(true)}

@@ -11,12 +11,14 @@ interface BuildHeaderProps {
   vehicle?: VehicleWithMedia;
   otherVehicles?: VehicleWithMedia[];
   modSummaries?: GarageModSummary[];
+  onHeaderElement?: (element: HTMLElement | null) => void;
 }
 
 export function BuildHeader({
   vehicle,
   otherVehicles = [],
   modSummaries = [],
+  onHeaderElement,
 }: BuildHeaderProps) {
   const router = useRouter();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
@@ -32,7 +34,7 @@ export function BuildHeader({
 
   return (
     <>
-      <header className="build-header">
+      <header ref={onHeaderElement} className="build-header">
         <div className="build-header__inner">
           <Link
             href="/garage"
