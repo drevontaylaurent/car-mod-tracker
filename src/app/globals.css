@@ -5401,7 +5401,7 @@
     padding: 0.25rem;
     color: var(--text-secondary);
     font-family: var(--font-geist-mono), monospace;
-    font-size: 0.75rem;
+    font-size: 10px;
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -9550,7 +9550,7 @@ button.open-build__diagnostic-severity:disabled {
   background: transparent;
   color: var(--text-muted);
   padding: 0.375rem 0.3rem;
-  font-size: 0.75rem;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.5;
@@ -10267,7 +10267,7 @@ button.open-build__diagnostic-severity:disabled {
   .open-build__nav-item {
     min-width: 0;
     padding: 0.375rem 0.2rem;
-    font-size: 0.75rem;
+    font-size: 10px;
   }
 
   .open-build__mod-row {
