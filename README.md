@@ -1,16 +1,28 @@
 # Car Mod Tracker
 
-Car Mod Tracker is a full-stack vehicle build-management application for organizing vehicle builds, modifications, costs, diagnostics, and future plans.
+Car Mod Tracker is a full-stack vehicle build management application for organizing multiple vehicles and the work planned for each one. Track modification inventory and installed or planned costs, record OBD-II diagnostics, and organize upcoming work into build phases. Authenticated user data keeps each vehicle and its build information associated with its owner.
 
-The application is designed for people managing one or more personal vehicles. It combines a Next.js interface with Supabase authentication and PostgreSQL data to keep each build organized around the selected vehicle.
+![Garage Overview showing vehicle builds, costs, and progress](docs/screenshots/garage-overview.jpg)
 
-## Project Preview
+## Product Tour
 
-No project screenshots are currently stored in this repository. Capture and add the following images later:
+### Modification Inventory
 
-- **Garage screenshot**
-- **Vehicle Build screenshot**
-- **OBD-II screenshot**
+![Modification inventory with wishlist parts, categories, and prices](docs/screenshots/mod-inventory.jpg)
+
+Browse a vehicle's modifications by status and category, with item details and costs in one place. Keep planned parts alongside the rest of the build inventory.
+
+### OBD-II Diagnostics
+
+![OBD-II diagnostic record with a trouble code and severity](docs/screenshots/obd-diagnostics.jpg)
+
+Record diagnostic trouble codes, severity, and resolution status for a vehicle. These are user-entered records, not a live connection to vehicle hardware.
+
+### Phased Build Timeline
+
+![Build timeline showing phases, completion status, and modification costs](docs/screenshots/build-timeline.jpg)
+
+Organize modifications into build phases and review each phase's status and associated costs. The timeline reflects the modifications tracked for the vehicle.
 
 ## Live Demo
 
