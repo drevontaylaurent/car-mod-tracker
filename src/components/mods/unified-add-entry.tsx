@@ -126,7 +126,7 @@ export function UnifiedAddEntry({
             className="unified-entry__toolbar-button"
             data-active={hasScreenshot}
             aria-label="Screenshots"
-            title="Open screenshot import"
+            title="Choose screenshots"
             onClick={onOpenScreenshots}
           >
             <svg

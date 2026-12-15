@@ -22,7 +22,7 @@ interface AddModDialogProps {
   onClose: () => void;
 }
 
-type UnifiedStep = "entry" | "screenshots" | "review";
+type UnifiedStep = "entry" | "review";
 
 function createDraft(): UnifiedModDraft {
   return {
@@ -121,18 +121,15 @@ export function AddModDialog({
     onClose();
   }
 
-  function openScreenshotImport() {
-    if (
-      drafts.some(hasDraftContent) &&
-      !window.confirm(
-        "Starting a new batch or reading screenshots can replace your unsaved modifications. Continue?",
-      )
-    ) {
+  function openScreenshotPicker() {
+    const screenshotImport = screenshotImportRef.current;
+    if (!screenshotImport) {
+      setError("The screenshot picker is unavailable. Please try again.");
       return;
     }
 
     setError(null);
-    setStep("screenshots");
+    screenshotImport.openScreenshotPicker(setError);
   }
 
   useEffect(() => {
@@ -190,6 +187,24 @@ export function AddModDialog({
   function handleScreenshotResults(
     results: UnifiedAddScreenshotResult[],
   ) {
+    if (
+      drafts.some(hasDraftContent) &&
+      !window.confirm(
+        "Reading these screenshots will replace your unsaved modifications. Continue?",
+      )
+    ) {
+      for (const result of results) {
+        if (result.screenshotUrl.startsWith("blob:")) {
+          window.setTimeout(
+            () => URL.revokeObjectURL(result.screenshotUrl),
+            0,
+          );
+        }
+      }
+
+      return;
+    }
+
     const parsedResults = parseScreenshotMods(results);
     const screenshotDrafts = parsedResults.map(
       (result) => result.draft,
@@ -452,23 +467,9 @@ export function AddModDialog({
           </button>
         </header>
 
-        {step === "screenshots" && error && (
-          <p
-            role="alert"
-            className="state-message"
-            data-tone="error"
-          >
-            {error}
-          </p>
-        )}
-
         <UnifiedAddScreenshotImport
           ref={screenshotImportRef}
-          active={step === "screenshots"}
-          onReturnToEntry={() => {
-            setError(null);
-            setStep("entry");
-          }}
+          onError={setError}
           onExtracted={handleScreenshotResults}
         />
 
@@ -499,7 +500,7 @@ export function AddModDialog({
               <UnifiedAddEntry
                 draft={drafts[activeIndex]}
                 onChange={updateActiveDraft}
-                onOpenScreenshots={openScreenshotImport}
+                onOpenScreenshots={openScreenshotPicker}
                 onBackToGarage={closeWithoutSaving}
                 onNext={goNext}
               />

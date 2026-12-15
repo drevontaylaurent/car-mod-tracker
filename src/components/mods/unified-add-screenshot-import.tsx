@@ -19,6 +19,7 @@ export interface UnifiedAddScreenshotImportHandle {
     onPhotoSelected: (file: File, photoUrl: string) => void,
     onError: (message: string) => void,
   ) => void;
+  openScreenshotPicker: (onError: (message: string) => void) => void;
 }
 
 export interface UnifiedAddScreenshotResult {
@@ -30,9 +31,8 @@ export interface UnifiedAddScreenshotResult {
 }
 
 interface UnifiedAddScreenshotImportProps {
-  active: boolean;
+  onError: (message: string) => void;
   onExtracted: (results: UnifiedAddScreenshotResult[]) => void;
-  onReturnToEntry: () => void;
 }
 
 interface PhotoSelectionRequest {
@@ -44,17 +44,17 @@ export const UnifiedAddScreenshotImport = forwardRef<
   UnifiedAddScreenshotImportHandle,
   UnifiedAddScreenshotImportProps
 >(function UnifiedAddScreenshotImport(
-  { active, onExtracted, onReturnToEntry },
+  { onError, onExtracted },
   ref,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
   const photoSelectionRequestRef =
     useRef<PhotoSelectionRequest | null>(null);
+  const screenshotSelectionErrorRef =
+    useRef<((message: string) => void) | null>(null);
 
-  const [files, setFiles] = useState<File[]>([]);
   const [isReading, setIsReading] = useState(false);
   const [progress, setProgress] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
   const openPhotoPicker = useCallback(
     (
@@ -71,7 +71,7 @@ export const UnifiedAddScreenshotImport = forwardRef<
         onPhotoSelected,
         onError,
       };
-      setError(null);
+      screenshotSelectionErrorRef.current = null;
       input.multiple = false;
       input.value = "";
       input.click();
@@ -79,24 +79,39 @@ export const UnifiedAddScreenshotImport = forwardRef<
     [],
   );
 
-  useImperativeHandle(ref, () => ({ openPhotoPicker }), [openPhotoPicker]);
+  const openScreenshotPicker = useCallback(
+    (onSelectionError: (message: string) => void) => {
+      if (isReading) {
+        onSelectionError("Wait for the current screenshot to finish reading.");
+        return;
+      }
 
-  function chooseFiles() {
-    const input = inputRef.current;
-    if (!input) {
-      return;
-    }
+      const input = inputRef.current;
+      if (!input) {
+        onSelectionError("The screenshot picker is unavailable. Please try again.");
+        return;
+      }
 
-    photoSelectionRequestRef.current = null;
-    input.multiple = true;
-    input.value = "";
-    input.click();
-  }
+      photoSelectionRequestRef.current = null;
+      screenshotSelectionErrorRef.current = onSelectionError;
+      input.multiple = true;
+      input.value = "";
+      input.click();
+    },
+    [isReading],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({ openPhotoPicker, openScreenshotPicker }),
+    [openPhotoPicker, openScreenshotPicker],
+  );
 
   async function handleFiles(fileList: FileList | null) {
     const photoSelectionRequest = photoSelectionRequestRef.current;
     if (!fileList) {
       photoSelectionRequestRef.current = null;
+      screenshotSelectionErrorRef.current = null;
       if (inputRef.current) {
         inputRef.current.multiple = true;
       }
@@ -108,6 +123,33 @@ export const UnifiedAddScreenshotImport = forwardRef<
       VEHICLE_PHOTO_MIME_TYPES.some(
         (mimeType) => mimeType === file.type.toLowerCase(),
       );
+
+    const screenshotSelectionError = screenshotSelectionErrorRef.current;
+    if (screenshotSelectionError) {
+      screenshotSelectionErrorRef.current = null;
+      if (files.length === 0) {
+        return;
+      }
+
+      const selectedScreenshots = files.filter(
+        (file) =>
+          isSupportedImage(file) &&
+          file.size > 0 &&
+          file.size <= MAX_VEHICLE_PHOTO_BYTES,
+      );
+      if (selectedScreenshots.length === 0) {
+        screenshotSelectionError(
+          "Choose a non-empty JPEG, PNG, WebP, or AVIF screenshot up to 4 MB.",
+        );
+        return;
+      }
+
+      await readScreenshots(
+        selectedScreenshots,
+        screenshotSelectionError,
+      );
+      return;
+    }
 
     if (photoSelectionRequest) {
       photoSelectionRequestRef.current = null;
@@ -123,9 +165,7 @@ export const UnifiedAddScreenshotImport = forwardRef<
         (file) => isSupportedImage(file) && file.size > 0,
       );
       if (!selectedPhoto) {
-        const message =
-          "Choose a non-empty JPEG, PNG, WebP, or AVIF image.";
-        setError(message);
+        const message = "Choose a non-empty JPEG, PNG, WebP, or AVIF image.";
         photoSelectionRequest.onError(message);
         return;
       }
@@ -137,12 +177,10 @@ export const UnifiedAddScreenshotImport = forwardRef<
       if (photoFile.size > MAX_VEHICLE_PHOTO_BYTES) {
         const message =
           "This photo is larger than 4 MB and could not be compressed. Choose a smaller image.";
-        setError(message);
         photoSelectionRequest.onError(message);
         return;
       }
 
-      setError(null);
       photoSelectionRequest.onPhotoSelected(
         photoFile,
         URL.createObjectURL(photoFile),
@@ -150,39 +188,26 @@ export const UnifiedAddScreenshotImport = forwardRef<
       return;
     }
 
-    const selected = files.filter(
-      (file) =>
-        isSupportedImage(file) &&
-        file.size > 0 &&
-        file.size <= MAX_VEHICLE_PHOTO_BYTES,
-    );
-
-    if (selected.length === 0) {
-      setError(
-        "Choose a non-empty JPEG, PNG, WebP, or AVIF screenshot up to 4 MB.",
-      );
-      setFiles([]);
-      return;
-    }
-
-    setFiles(selected);
-    setError(null);
+    onError("Choose a screenshot from the Screenshot button.");
   }
 
   function cancelPhotoPicker() {
     photoSelectionRequestRef.current = null;
+    screenshotSelectionErrorRef.current = null;
     if (inputRef.current) {
       inputRef.current.multiple = true;
     }
   }
 
-  async function readScreenshots() {
+  async function readScreenshots(
+    files: File[],
+    onSelectionError: (message: string) => void,
+  ) {
     if (files.length === 0 || isReading) {
       return;
     }
 
     setIsReading(true);
-    setError(null);
 
     let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
 
@@ -219,10 +244,10 @@ export const UnifiedAddScreenshotImport = forwardRef<
       );
 
       onExtracted(results);
+      setProgress("");
     } catch (caught) {
       console.error("Screenshot OCR failed.", caught);
-
-      setError(
+      onSelectionError(
         "Could not read these screenshots. Try a clear screenshot with visible product text.",
       );
 
@@ -237,124 +262,34 @@ export const UnifiedAddScreenshotImport = forwardRef<
   }
 
   return (
-    <div
-      className={
-        active
-          ? "unified-add__import-screen"
-          : "screenshot-import__picker-host"
-      }
-      aria-hidden={!active}
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        className="screenshot-import__input"
-        accept={VEHICLE_PHOTO_MIME_TYPES.join(",")}
-        multiple
-        tabIndex={active ? undefined : -1}
-        onChange={(event) => {
-          void handleFiles(event.currentTarget.files);
-        }}
-        onCancel={cancelPhotoPicker}
-      />
+    <>
+      <div
+        className="screenshot-import__picker-host"
+        aria-hidden="true"
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          className="screenshot-import__input"
+          accept="image/*"
+          multiple
+          tabIndex={-1}
+          onChange={(event) => {
+            void handleFiles(event.currentTarget.files);
+          }}
+          onCancel={cancelPhotoPicker}
+        />
+      </div>
 
-      {active && (
-        <>
-          <button
-            type="button"
-            className="unified-add__return"
-            onClick={onReturnToEntry}
-          >
-            ← Back to Modification
-          </button>
-
-          <section className="unified-add__import">
-            <p className="technical-label text-accent">
-              IMPORT SCREENSHOTS
-            </p>
-
-            <div className="screenshot-import">
-              <button
-                type="button"
-                className="unified-add__upload"
-                disabled={isReading}
-                onClick={chooseFiles}
-              >
-                <span
-                  className="unified-add__upload-icon"
-                  aria-hidden="true"
-                >
-                  ▧
-                </span>
-
-                <span>
-                  <strong>
-                    {files.length > 0
-                      ? `${files.length} ${
-                          files.length === 1 ? "Screenshot" : "Screenshots"
-                        } Selected`
-                      : "Upload Screenshots"}
-                  </strong>
-
-                  <small>
-                    Receipts, orders, or product pages
-                  </small>
-                </span>
-              </button>
-
-              {files.length > 0 && (
-                <div className="screenshot-import__files">
-                  {files.map((file) => (
-                    <span key={`${file.name}-${file.lastModified}`}>
-                      {file.name}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {files.length > 0 && (
-                <button
-                  type="button"
-                  className="button-primary screenshot-import__scan"
-                  disabled={isReading}
-                  onClick={readScreenshots}
-                >
-                  {isReading
-                    ? "Reading Screenshots..."
-                    : `Read ${
-                        files.length === 1
-                          ? "Screenshot"
-                          : `${files.length} Screenshots`
-                      }`}
-                </button>
-              )}
-
-              {progress && (
-                <p
-                  className="screenshot-import__progress"
-                  aria-live="polite"
-                >
-                  {progress}
-                </p>
-              )}
-
-              {error && (
-                <p
-                  role="alert"
-                  className="state-message"
-                  data-tone="error"
-                >
-                  {error}
-                </p>
-              )}
-            </div>
-
-            <p className="unified-add__helper">
-              Extracted information will open as editable drafts before anything is added to the build.
-            </p>
-          </section>
-        </>
+      {progress && (
+        <p
+          className="screenshot-import__progress"
+          role="status"
+          aria-live="polite"
+        >
+          {progress}
+        </p>
       )}
-    </div>
+    </>
   );
 });
