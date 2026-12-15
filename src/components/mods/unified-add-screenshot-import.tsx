@@ -8,6 +8,11 @@ import {
   useState,
 } from "react";
 import { createWorker } from "tesseract.js";
+import {
+  MAX_VEHICLE_PHOTO_BYTES,
+  VEHICLE_PHOTO_MIME_TYPES,
+} from "@/lib/vehicle-media-constants";
+import { processImageForUpload } from "@/lib/image-compression";
 
 export interface UnifiedAddScreenshotImportHandle {
   openPhotoPicker: (
@@ -16,7 +21,7 @@ export interface UnifiedAddScreenshotImportHandle {
   ) => void;
 }
 
-interface ScreenshotResult {
+export interface UnifiedAddScreenshotResult {
   id: string;
   fileName: string;
   text: string;
@@ -25,7 +30,9 @@ interface ScreenshotResult {
 }
 
 interface UnifiedAddScreenshotImportProps {
-  onExtracted: (results: ScreenshotResult[]) => void;
+  active: boolean;
+  onExtracted: (results: UnifiedAddScreenshotResult[]) => void;
+  onReturnToEntry: () => void;
 }
 
 interface PhotoSelectionRequest {
@@ -36,7 +43,10 @@ interface PhotoSelectionRequest {
 export const UnifiedAddScreenshotImport = forwardRef<
   UnifiedAddScreenshotImportHandle,
   UnifiedAddScreenshotImportProps
->(function UnifiedAddScreenshotImport({ onExtracted }, ref) {
+>(function UnifiedAddScreenshotImport(
+  { active, onExtracted, onReturnToEntry },
+  ref,
+) {
   const inputRef = useRef<HTMLInputElement>(null);
   const photoSelectionRequestRef =
     useRef<PhotoSelectionRequest | null>(null);
@@ -83,7 +93,7 @@ export const UnifiedAddScreenshotImport = forwardRef<
     input.click();
   }
 
-  function handleFiles(fileList: FileList | null) {
+  async function handleFiles(fileList: FileList | null) {
     const photoSelectionRequest = photoSelectionRequestRef.current;
     if (!fileList) {
       photoSelectionRequestRef.current = null;
@@ -93,11 +103,11 @@ export const UnifiedAddScreenshotImport = forwardRef<
       return;
     }
 
-    const selected = Array.from(fileList).filter((file) =>
-      ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) &&
-      file.size > 0 &&
-      file.size <= 4 * 1024 * 1024,
-    );
+    const files = Array.from(fileList);
+    const isSupportedImage = (file: File) =>
+      VEHICLE_PHOTO_MIME_TYPES.some(
+        (mimeType) => mimeType === file.type.toLowerCase(),
+      );
 
     if (photoSelectionRequest) {
       photoSelectionRequestRef.current = null;
@@ -105,19 +115,33 @@ export const UnifiedAddScreenshotImport = forwardRef<
         inputRef.current.multiple = true;
       }
 
-      if (fileList.length === 0) {
+      if (files.length === 0) {
         return;
       }
 
-      if (selected.length === 0) {
+      const selectedPhoto = files.find(
+        (file) => isSupportedImage(file) && file.size > 0,
+      );
+      if (!selectedPhoto) {
         const message =
-          "Choose a non-empty JPEG, PNG, WebP, or AVIF image up to 4 MB.";
+          "Choose a non-empty JPEG, PNG, WebP, or AVIF image.";
         setError(message);
         photoSelectionRequest.onError(message);
         return;
       }
 
-      const photoFile = selected[0];
+      const photoFile = await processImageForUpload(
+        selectedPhoto,
+        MAX_VEHICLE_PHOTO_BYTES,
+      );
+      if (photoFile.size > MAX_VEHICLE_PHOTO_BYTES) {
+        const message =
+          "This photo is larger than 4 MB and could not be compressed. Choose a smaller image.";
+        setError(message);
+        photoSelectionRequest.onError(message);
+        return;
+      }
+
       setError(null);
       photoSelectionRequest.onPhotoSelected(
         photoFile,
@@ -126,8 +150,17 @@ export const UnifiedAddScreenshotImport = forwardRef<
       return;
     }
 
+    const selected = files.filter(
+      (file) =>
+        isSupportedImage(file) &&
+        file.size > 0 &&
+        file.size <= MAX_VEHICLE_PHOTO_BYTES,
+    );
+
     if (selected.length === 0) {
-      setError("Choose a non-empty JPEG, PNG, WebP, or AVIF image up to 4 MB.");
+      setError(
+        "Choose a non-empty JPEG, PNG, WebP, or AVIF screenshot up to 4 MB.",
+      );
       setFiles([]);
       return;
     }
@@ -158,7 +191,7 @@ export const UnifiedAddScreenshotImport = forwardRef<
 
       worker = await createWorker("eng");
 
-      const results: ScreenshotResult[] = [];
+      const results: UnifiedAddScreenshotResult[] = [];
 
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
@@ -204,89 +237,123 @@ export const UnifiedAddScreenshotImport = forwardRef<
   }
 
   return (
-    <div className="screenshot-import">
+    <div
+      className={
+        active
+          ? "unified-add__import-screen"
+          : "screenshot-import__picker-host"
+      }
+      aria-hidden={!active}
+    >
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/avif"
+        className="screenshot-import__input"
+        accept={VEHICLE_PHOTO_MIME_TYPES.join(",")}
         multiple
-        hidden
-        onChange={(event) => handleFiles(event.target.files)}
+        tabIndex={active ? undefined : -1}
+        onChange={(event) => {
+          void handleFiles(event.currentTarget.files);
+        }}
         onCancel={cancelPhotoPicker}
       />
 
-      <button
-        type="button"
-        className="unified-add__upload"
-        disabled={isReading}
-        onClick={chooseFiles}
-      >
-        <span
-          className="unified-add__upload-icon"
-          aria-hidden="true"
-        >
-          ▧
-        </span>
+      {active && (
+        <>
+          <button
+            type="button"
+            className="unified-add__return"
+            onClick={onReturnToEntry}
+          >
+            ← Back to Modification
+          </button>
 
-        <span>
-          <strong>
-            {files.length > 0
-              ? `${files.length} ${
-                  files.length === 1 ? "Screenshot" : "Screenshots"
-                } Selected`
-              : "Upload Screenshots"}
-          </strong>
+          <section className="unified-add__import">
+            <p className="technical-label text-accent">
+              IMPORT SCREENSHOTS
+            </p>
 
-          <small>
-            Receipts, orders, or product pages
-          </small>
-        </span>
-      </button>
+            <div className="screenshot-import">
+              <button
+                type="button"
+                className="unified-add__upload"
+                disabled={isReading}
+                onClick={chooseFiles}
+              >
+                <span
+                  className="unified-add__upload-icon"
+                  aria-hidden="true"
+                >
+                  ▧
+                </span>
 
-      {files.length > 0 && (
-        <div className="screenshot-import__files">
-          {files.map((file) => (
-            <span key={`${file.name}-${file.lastModified}`}>
-              {file.name}
-            </span>
-          ))}
-        </div>
-      )}
+                <span>
+                  <strong>
+                    {files.length > 0
+                      ? `${files.length} ${
+                          files.length === 1 ? "Screenshot" : "Screenshots"
+                        } Selected`
+                      : "Upload Screenshots"}
+                  </strong>
 
-      {files.length > 0 && (
-        <button
-          type="button"
-          className="button-primary screenshot-import__scan"
-          disabled={isReading}
-          onClick={readScreenshots}
-        >
-          {isReading
-            ? "Reading Screenshots..."
-            : `Read ${
-                files.length === 1
-                  ? "Screenshot"
-                  : `${files.length} Screenshots`
-              }`}
-        </button>
-      )}
+                  <small>
+                    Receipts, orders, or product pages
+                  </small>
+                </span>
+              </button>
 
-      {progress && (
-        <p
-          className="screenshot-import__progress"
-          aria-live="polite"
-        >
-          {progress}
-        </p>
-      )}
+              {files.length > 0 && (
+                <div className="screenshot-import__files">
+                  {files.map((file) => (
+                    <span key={`${file.name}-${file.lastModified}`}>
+                      {file.name}
+                    </span>
+                  ))}
+                </div>
+              )}
 
-      {error && (
-        <p
-          role="alert"
-          className="state-message"
-          data-tone="error"
-        >
-          {error}
-        </p>
+              {files.length > 0 && (
+                <button
+                  type="button"
+                  className="button-primary screenshot-import__scan"
+                  disabled={isReading}
+                  onClick={readScreenshots}
+                >
+                  {isReading
+                    ? "Reading Screenshots..."
+                    : `Read ${
+                        files.length === 1
+                          ? "Screenshot"
+                          : `${files.length} Screenshots`
+                      }`}
+                </button>
+              )}
+
+              {progress && (
+                <p
+                  className="screenshot-import__progress"
+                  aria-live="polite"
+                >
+                  {progress}
+                </p>
+              )}
+
+              {error && (
+                <p
+                  role="alert"
+                  className="state-message"
+                  data-tone="error"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+
+            <p className="unified-add__helper">
+              Extracted information will open as editable drafts before anything is added to the build.
+            </p>
+          </section>
+        </>
       )}
     </div>
   );

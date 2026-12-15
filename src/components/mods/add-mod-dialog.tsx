@@ -7,10 +7,14 @@ import {
   uploadModScreenshot,
 } from "@/actions/mods";
 import { UnifiedAddCarousel } from "@/components/mods/unified-add-carousel";
-import { UnifiedAddStart } from "@/components/mods/unified-add-start";
 import { UnifiedAddEntry } from "@/components/mods/unified-add-entry";
 import { UnifiedAddReview } from "@/components/mods/unified-add-review";
-import type { UnifiedAddScreenshotImportHandle } from "@/components/mods/unified-add-screenshot-import";
+import {
+  UnifiedAddScreenshotImport,
+  type UnifiedAddScreenshotImportHandle,
+  type UnifiedAddScreenshotResult,
+} from "@/components/mods/unified-add-screenshot-import";
+import { parseScreenshotMods } from "@/lib/screenshot-mod-parser";
 import type { UnifiedModDraft } from "@/types/unified-add";
 
 interface AddModDialogProps {
@@ -18,7 +22,7 @@ interface AddModDialogProps {
   onClose: () => void;
 }
 
-type UnifiedStep = "start" | "entry" | "review";
+type UnifiedStep = "entry" | "screenshots" | "review";
 
 function createDraft(): UnifiedModDraft {
   return {
@@ -65,12 +69,10 @@ export function AddModDialog({
     useRef<UnifiedAddScreenshotImportHandle>(null);
 
   const [step, setStep] =
-    useState<UnifiedStep>("start");
-
-  const [quantity, setQuantity] = useState(1);
+    useState<UnifiedStep>("entry");
 
   const [drafts, setDrafts] =
-    useState<UnifiedModDraft[]>([]);
+    useState<UnifiedModDraft[]>(() => [createDraft()]);
 
   const [activeIndex, setActiveIndex] =
     useState(0);
@@ -80,6 +82,31 @@ export function AddModDialog({
 
   const [error, setError] =
     useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      const previewUrls = new Set(
+        drafts
+          .map((draft) => draft.screenshotUrl)
+          .filter(
+            (url): url is string =>
+              Boolean(url?.startsWith("blob:")),
+          ),
+      );
+
+      window.setTimeout(() => {
+        const displayedUrls = new Set(
+          Array.from(document.images, (image) => image.src),
+        );
+
+        for (const url of previewUrls) {
+          if (!displayedUrls.has(url)) {
+            URL.revokeObjectURL(url);
+          }
+        }
+      }, 0);
+    };
+  }, [drafts]);
 
   function closeWithoutSaving() {
     if (
@@ -105,7 +132,7 @@ export function AddModDialog({
     }
 
     setError(null);
-    setStep("start");
+    setStep("screenshots");
   }
 
   useEffect(() => {
@@ -136,17 +163,6 @@ export function AddModDialog({
     }
   }, [step]);
 
-  function startQuickAdd() {
-    const newDrafts = Array.from(
-      { length: quantity },
-      () => createDraft(),
-    );
-    setDrafts(newDrafts);
-    setActiveIndex(getInitialActiveIndex(newDrafts.length));
-    setError(null);
-    setStep("entry");
-  }
-
   function startScreenshotDrafts(
     screenshotDrafts: UnifiedModDraft[],
     warnings: string[],
@@ -169,6 +185,24 @@ export function AddModDialog({
     );
 
     setStep("entry");
+  }
+
+  function handleScreenshotResults(
+    results: UnifiedAddScreenshotResult[],
+  ) {
+    const parsedResults = parseScreenshotMods(results);
+    const screenshotDrafts = parsedResults.map(
+      (result) => result.draft,
+    );
+    const warnings = parsedResults.flatMap(
+      (result) =>
+        result.warnings.map(
+          (warning) =>
+            `${result.sourceFileName}: ${warning}`,
+        ),
+    );
+
+    startScreenshotDrafts(screenshotDrafts, warnings);
   }
 
   function updateActiveDraft(
@@ -418,7 +452,7 @@ export function AddModDialog({
           </button>
         </header>
 
-        {step === "start" && error && (
+        {step === "screenshots" && error && (
           <p
             role="alert"
             className="state-message"
@@ -428,21 +462,14 @@ export function AddModDialog({
           </p>
         )}
 
-        <UnifiedAddStart
-          hidden={step !== "start"}
-          quantity={quantity}
-          onQuantityChange={setQuantity}
-          onStart={startQuickAdd}
-          screenshotImportRef={screenshotImportRef}
-          onReturnToEntry={
-            drafts.length > 0
-              ? () => {
-                  setError(null);
-                  setStep("entry");
-                }
-              : undefined
-          }
-          onScreenshotDrafts={startScreenshotDrafts}
+        <UnifiedAddScreenshotImport
+          ref={screenshotImportRef}
+          active={step === "screenshots"}
+          onReturnToEntry={() => {
+            setError(null);
+            setStep("entry");
+          }}
+          onExtracted={handleScreenshotResults}
         />
 
         {step === "entry" &&

@@ -87,15 +87,6 @@ export function UnifiedAddCarouselCard({
     }
   }, [isActive]);
 
-  useEffect(() => {
-    const screenshotUrl = draft.screenshotUrl;
-    return () => {
-      if (screenshotUrl?.startsWith("blob:")) {
-        URL.revokeObjectURL(screenshotUrl);
-      }
-    };
-  }, [draft.screenshotUrl]);
-
   function cycleCategory() {
     const categoryIndex = MOD_CATEGORY_GROUPS.findIndex((group) =>
       group.categories.includes(draft.system),
