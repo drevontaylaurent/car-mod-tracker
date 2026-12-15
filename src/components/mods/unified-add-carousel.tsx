@@ -1,21 +1,38 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import type { UnifiedModDraft } from "@/types/unified-add";
 import { UnifiedAddCarouselCard } from "@/components/mods/unified-add-carousel-card";
 
 interface UnifiedAddCarouselProps {
   drafts: UnifiedModDraft[];
   activeIndex: number;
+  onRemove: (index: number) => void;
   onSelect: (index: number) => void;
 }
 
 export function UnifiedAddCarousel({
   drafts,
   activeIndex,
+  onRemove,
   onSelect,
 }: UnifiedAddCarouselProps) {
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const cancelRemovalRef = useRef<HTMLButtonElement>(null);
+  const [pendingRemovalIndex, setPendingRemovalIndex] =
+    useState<number | null>(null);
+
+  useEffect(() => {
+    if (pendingRemovalIndex !== null) {
+      cancelRemovalRef.current?.focus();
+    }
+  }, [pendingRemovalIndex]);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     pointerStart.current = { x: event.clientX, y: event.clientY };
@@ -92,6 +109,7 @@ export function UnifiedAddCarousel({
             total={drafts.length}
             activeIndex={activeIndex}
             onSelect={onSelect}
+            onRemove={() => setPendingRemovalIndex(index)}
           />
         ))}
       </div>
@@ -100,8 +118,8 @@ export function UnifiedAddCarousel({
         id="unified-carousel-remove-help"
         className="unified-carousel__visually-hidden"
       >
-        Draft removal is disabled in this mission. No draft can be cleared or
-        deleted here.
+        Remove the active unsaved draft from this batch. Confirmation is
+        required.
       </p>
 
       <nav className="unified-carousel__navigation" aria-label="Carousel controls">
@@ -145,6 +163,55 @@ export function UnifiedAddCarousel({
           <span aria-hidden="true">›</span>
         </button>
       </nav>
+
+      {pendingRemovalIndex !== null && (
+        <div className="unified-carousel__remove-confirmation-backdrop">
+          <section
+            className="unified-carousel__remove-confirmation"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="unified-carousel-remove-title"
+            aria-describedby="unified-carousel-remove-description"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setPendingRemovalIndex(null);
+              }
+            }}
+          >
+            <h2 id="unified-carousel-remove-title">
+              Remove this draft?
+            </h2>
+
+            <p id="unified-carousel-remove-description">
+              This removes the unsaved modification draft from the current
+              batch.
+            </p>
+
+            <div className="unified-carousel__remove-confirmation-actions">
+              <button
+                ref={cancelRemovalRef}
+                type="button"
+                className="unified-carousel__remove-cancel"
+                onClick={() => setPendingRemovalIndex(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="unified-carousel__remove-confirm"
+                onClick={() => {
+                  onRemove(pendingRemovalIndex);
+                  setPendingRemovalIndex(null);
+                }}
+              >
+                Remove Draft
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }

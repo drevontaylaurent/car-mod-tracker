@@ -203,14 +203,48 @@ export function AddModDialog({
   }
 
   function removeDraft(index: number) {
-    setDrafts((current) =>
-      current.filter(
-        (_, draftIndex) =>
-          draftIndex !== index,
-      ),
-    );
+    if (index < 0 || index >= drafts.length) {
+      return;
+    }
+
+    if (drafts.length === 1) {
+      setDrafts([createDraft()]);
+      setActiveIndex(0);
+    } else {
+      const nextLength = drafts.length - 1;
+      setDrafts((current) =>
+        current.filter(
+          (_, draftIndex) =>
+            draftIndex !== index,
+        ),
+      );
+      setActiveIndex((current) => {
+        if (index < current) {
+          return current - 1;
+        }
+
+        return Math.min(current, nextLength - 1);
+      });
+    }
 
     setError(null);
+  }
+
+  function removeEmptyDraft() {
+    if (drafts.length <= 1) {
+      return;
+    }
+
+    const activeDraftIsEmpty =
+      drafts[activeIndex] !== undefined &&
+      !hasDraftContent(drafts[activeIndex]);
+    const emptyIndex = activeDraftIsEmpty
+      ? activeIndex
+      : drafts.findIndex((draft) => !hasDraftContent(draft));
+
+    if (emptyIndex >= 0) {
+      removeDraft(emptyIndex);
+    }
   }
 
   function addAnotherDraft() {
@@ -385,6 +419,7 @@ export function AddModDialog({
               <UnifiedAddCarousel
                 drafts={drafts}
                 activeIndex={activeIndex}
+                onRemove={removeDraft}
                 onSelect={(index) => {
                   setActiveIndex(index);
                   setError(null);
@@ -398,6 +433,59 @@ export function AddModDialog({
                 onBackToGarage={closeWithoutSaving}
                 onNext={goNext}
               />
+
+              <div
+                className="unified-add__batch-counter"
+                role="group"
+                aria-label="Batch draft controls"
+              >
+                <p className="technical-label text-accent">
+                  ADD TO BATCH
+                </p>
+
+                <div className="unified-add__batch-counter-actions">
+                  <button
+                    type="button"
+                    aria-label="Remove an empty draft"
+                    aria-describedby="unified-batch-counter-help"
+                    disabled={
+                      drafts.length <= 1 ||
+                      !drafts.some(
+                        (draft) => !hasDraftContent(draft),
+                      )
+                    }
+                    onClick={removeEmptyDraft}
+                  >
+                    −
+                  </button>
+
+                  <output
+                    className="unified-add__batch-count"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    {drafts.length}{" "}
+                    {drafts.length === 1 ? "MOD" : "MODS"}
+                  </output>
+
+                  <button
+                    type="button"
+                    aria-label="Add an empty draft"
+                    onClick={addAnotherDraft}
+                  >
+                    +
+                  </button>
+                </div>
+
+                <p
+                  id="unified-batch-counter-help"
+                  className="unified-carousel__visually-hidden"
+                >
+                  Minus removes an empty draft only. Use the active card's
+                  trash button to request confirmation before removing a
+                  populated draft.
+                </p>
+              </div>
             </>
           )}
 

@@ -9,6 +9,7 @@ interface UnifiedAddCarouselCardProps {
   total: number;
   activeIndex: number;
   onSelect: (index: number) => void;
+  onRemove: () => void;
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -33,6 +34,7 @@ export function UnifiedAddCarouselCard({
   total,
   activeIndex,
   onSelect,
+  onRemove,
 }: UnifiedAddCarouselCardProps) {
   const offset = index - activeIndex;
   const distance = Math.abs(offset);
@@ -98,10 +100,13 @@ export function UnifiedAddCarouselCard({
         <button
           type="button"
           className="unified-carousel__remove"
-          disabled
-          aria-label="Remove draft is disabled until Mission C"
+          aria-label="Remove active draft"
           aria-describedby="unified-carousel-remove-help"
-          title="Draft removal will be available in Mission C."
+          title="Remove active draft"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove();
+          }}
         >
           <svg
             viewBox="0 0 24 24"

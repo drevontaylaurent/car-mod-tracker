@@ -1629,6 +1629,7 @@
   color: var(--status-danger);
   box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 55%);
   opacity: 1;
+  cursor: pointer;
 }
 
 .unified-carousel__remove:disabled {
@@ -1707,6 +1708,74 @@
   clip-path: inset(50%);
   border: 0;
   white-space: nowrap;
+}
+
+.unified-carousel__remove-confirmation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem
+    calc(1rem + env(safe-area-inset-bottom));
+  background: rgb(0 0 0 / 78%);
+  backdrop-filter: blur(6px);
+}
+
+.unified-carousel__remove-confirmation {
+  width: min(100%, 22rem);
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  background: var(--surface-primary);
+  padding: 1.15rem;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 60%);
+}
+
+.unified-carousel__remove-confirmation h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.unified-carousel__remove-confirmation p {
+  margin: 0.65rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.unified-carousel__remove-confirmation-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.unified-carousel__remove-confirmation-actions button {
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.5rem;
+  color: var(--foreground);
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unified-carousel__remove-cancel {
+  background: var(--surface-inset);
+}
+
+.unified-carousel__remove-confirm {
+  border-color: var(--status-danger);
+  background: var(--status-danger);
+}
+
+.unified-carousel__remove-confirmation-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .unified-add {
@@ -2307,6 +2376,74 @@
 .unified-entry__actions button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.unified-add__batch-counter {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 45;
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+  background: var(--surface-primary);
+  padding: 0.2rem 0.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 28%);
+}
+
+.unified-add__batch-counter > .technical-label {
+  margin: 0;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.unified-add__batch-counter-actions {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.unified-add__batch-counter-actions button {
+  display: grid;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-inset);
+  color: var(--foreground);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.unified-add__batch-counter-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.unified-add__batch-counter-actions button:not(:disabled):hover,
+.unified-add__batch-counter-actions button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.unified-add__batch-counter-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.unified-add__batch-count {
+  min-width: 0;
+  color: var(--foreground);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
 }
 
 @media (max-width: 360px) {
