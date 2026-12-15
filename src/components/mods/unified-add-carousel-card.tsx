@@ -52,7 +52,7 @@ export function UnifiedAddCarouselCard({
       aria-label={`Mod ${index + 1} of ${total}`}
       aria-hidden={!isActive}
       style={{
-        transform: `translate(-50%, -50%) translateX(${offset * 84}%) scale(${isActive ? 1 : distance === 1 ? 0.86 : 0.72}) rotateY(${offset * -8}deg)`,
+        transform: `translate(-50%, -50%) translateX(${offset * 94}%) scale(${isActive ? 1 : distance === 1 ? 0.86 : 0.72}) rotateY(${offset * -8}deg)`,
         opacity: isActive ? 1 : distance === 1 ? 0.7 : distance === 2 ? 0.3 : 0,
         zIndex: isActive ? 30 : distance === 1 ? 20 : 10,
         pointerEvents: distance <= 1 ? "auto" : "none",

@@ -110,15 +110,28 @@ export function AddModDialog({
     const previousDocumentOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
-    dialogRef.current
-      ?.querySelector<HTMLButtonElement>(".add-mod__close")
-      ?.focus();
+    const initialFocus =
+      dialogRef.current?.querySelector<HTMLButtonElement>(
+        ".add-mod__close",
+      ) ??
+      dialogRef.current?.querySelector<HTMLInputElement>(
+        ".unified-entry__input",
+      );
+    initialFocus?.focus();
 
     return () => {
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousDocumentOverflow;
     };
   }, []);
+
+  useEffect(() => {
+    if (step === "entry") {
+      dialogRef.current
+        ?.querySelector<HTMLInputElement>(".unified-entry__input")
+        ?.focus();
+    }
+  }, [step]);
 
   function startQuickAdd() {
     const newDrafts = Array.from(
@@ -338,7 +351,7 @@ export function AddModDialog({
   }
 
   return (
-    <div className="add-mod__backdrop">
+    <div className="add-mod__backdrop unified-add__backdrop">
       <section
         ref={dialogRef}
         id="add-mod-dialog"
@@ -346,6 +359,7 @@ export function AddModDialog({
         aria-modal="true"
         aria-labelledby="add-mod-heading"
         className="add-mod__sheet unified-add__sheet"
+        tabIndex={-1}
       >
         <header className="add-mod__header unified-add__header">
           <div className="unified-add__heading">
@@ -367,6 +381,7 @@ export function AddModDialog({
             disabled={isSaving}
             aria-label="Close Add Modification"
             className="add-mod__close"
+            hidden={step === "entry"}
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -405,15 +420,14 @@ export function AddModDialog({
 
         {step === "entry" &&
           drafts[activeIndex] && (
-            <>
+            <div className="unified-add__entry-layout">
               {error && (
-                <div className="unified-add__extraction-warning">
-                  <p className="technical-label text-accent">
-                    Draft Review
-                  </p>
-
-                  <p>{error}</p>
-                </div>
+                <p
+                  role="alert"
+                  className="unified-add__inline-error"
+                >
+                  {error}
+                </p>
               )}
 
               <UnifiedAddCarousel
@@ -434,60 +448,63 @@ export function AddModDialog({
                 onNext={goNext}
               />
 
-              <div
-                className="unified-add__batch-counter"
-                role="group"
-                aria-label="Batch draft controls"
-              >
-                <p className="technical-label text-accent">
-                  ADD TO BATCH
-                </p>
-
-                <div className="unified-add__batch-counter-actions">
-                  <button
-                    type="button"
-                    aria-label="Remove an empty draft"
-                    aria-describedby="unified-batch-counter-help"
-                    disabled={
-                      drafts.length <= 1 ||
-                      !drafts.some(
-                        (draft) => !hasDraftContent(draft),
-                      )
-                    }
-                    onClick={removeEmptyDraft}
-                  >
-                    −
-                  </button>
-
-                  <output
-                    className="unified-add__batch-count"
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    {drafts.length}{" "}
-                    {drafts.length === 1 ? "MOD" : "MODS"}
-                  </output>
-
-                  <button
-                    type="button"
-                    aria-label="Add an empty draft"
-                    onClick={addAnotherDraft}
-                  >
-                    +
-                  </button>
-                </div>
-
-                <p
-                  id="unified-batch-counter-help"
-                  className="unified-carousel__visually-hidden"
-                >
-                  Minus removes an empty draft only. Use the active card's
-                  trash button to request confirmation before removing a
-                  populated draft.
-                </p>
-              </div>
-            </>
+            </div>
           )}
+
+        {step === "entry" && drafts[activeIndex] && (
+          <div
+            className="unified-add__batch-counter"
+            role="group"
+            aria-label="Batch draft controls"
+          >
+            <p className="technical-label text-accent">
+              ADD TO BATCH
+            </p>
+
+            <div className="unified-add__batch-counter-actions">
+              <button
+                type="button"
+                aria-label="Remove an empty draft"
+                aria-describedby="unified-batch-counter-help"
+                disabled={
+                  drafts.length <= 1 ||
+                  !drafts.some(
+                    (draft) => !hasDraftContent(draft),
+                  )
+                }
+                onClick={removeEmptyDraft}
+              >
+                −
+              </button>
+
+              <output
+                className="unified-add__batch-count"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {drafts.length}{" "}
+                {drafts.length === 1 ? "MOD" : "MODS"}
+              </output>
+
+              <button
+                type="button"
+                aria-label="Add an empty draft"
+                onClick={addAnotherDraft}
+              >
+                +
+              </button>
+            </div>
+
+            <p
+              id="unified-batch-counter-help"
+              className="unified-carousel__visually-hidden"
+            >
+              Minus removes an empty draft only. Use the active card's trash
+              button to request confirmation before removing a populated
+              draft.
+            </p>
+          </div>
+        )}
 
         {step === "review" && (
           <UnifiedAddReview

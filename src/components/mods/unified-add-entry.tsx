@@ -1,13 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MOD_CATEGORY_GROUPS } from "@/lib/mod-categories";
 import { suggestModSystem } from "@/lib/mod-category-suggestion";
 import type { UnifiedModDraft } from "@/types/unified-add";
-import type {
-  ModStatus,
-  SelectableModCategory,
-} from "@/types/database";
 
 interface UnifiedAddEntryProps {
   draft: UnifiedModDraft;
@@ -15,18 +10,6 @@ interface UnifiedAddEntryProps {
   onOpenScreenshots: () => void;
   onBackToGarage: () => void;
   onNext: () => void;
-}
-
-const STATUS_ORDER: readonly ModStatus[] = [
-  "Installed",
-  "Ordered",
-  "Wishlist",
-];
-
-function nextStatus(current: ModStatus): ModStatus {
-  const index = STATUS_ORDER.indexOf(current);
-
-  return STATUS_ORDER[(index + 1) % STATUS_ORDER.length];
 }
 
 export function UnifiedAddEntry({
@@ -43,13 +26,6 @@ export function UnifiedAddEntry({
     onChange({
       ...draft,
       ...values,
-    });
-  }
-
-  function selectSystem(system: SelectableModCategory) {
-    updateDraft({
-      system,
-      systemOverridden: true,
     });
   }
 
@@ -261,70 +237,6 @@ export function UnifiedAddEntry({
           </label>
         </div>
 
-        <details className="unified-entry__more">
-          <summary>More Details</summary>
-
-          <div className="unified-entry__more-fields">
-            <fieldset className="unified-entry__systems">
-              <legend>
-                <span>SYSTEM</span>
-                <small>
-                  {draft.systemOverridden
-                    ? "Manual override"
-                    : "Auto-detected"}
-                </small>
-              </legend>
-
-              <div className="unified-entry__system-grid">
-                {MOD_CATEGORY_GROUPS.map((group) => (
-                  <button
-                    key={group.id}
-                    type="button"
-                    aria-pressed={draft.system === group.selectValue}
-                    onClick={() =>
-                      selectSystem(group.selectValue)
-                    }
-                  >
-                    {group.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="unified-entry__field">
-              <span className="unified-entry__label">STATUS</span>
-
-              <button
-                type="button"
-                className="unified-entry__status"
-                data-status={draft.status}
-                onClick={() =>
-                  updateDraft({
-                    status: nextStatus(draft.status),
-                  })
-                }
-              >
-                <span aria-hidden="true" />
-                <strong>{draft.status}</strong>
-                <small>Tap to change</small>
-              </button>
-            </div>
-
-            <label className="field-label">
-              Install Date
-              <input
-                type="date"
-                value={draft.installDate}
-                className="field-control mt-2"
-                onChange={(event) =>
-                  updateDraft({
-                    installDate: event.target.value,
-                  })
-                }
-              />
-            </label>
-          </div>
-        </details>
       </div>
 
       <div className="unified-entry__actions">
