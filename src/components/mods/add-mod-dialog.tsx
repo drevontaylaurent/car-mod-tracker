@@ -38,6 +38,22 @@ function getInitialActiveIndex(draftCount: number): number {
   return draftCount >= 3 ? Math.floor(draftCount / 2) : 0;
 }
 
+function hasDraftContent(draft: UnifiedModDraft): boolean {
+  return Boolean(
+    draft.partName.trim() ||
+      draft.brand.trim() ||
+      draft.price.trim() ||
+      draft.purchaseUrl.trim() ||
+      draft.installDate ||
+      draft.notes.trim() ||
+      draft.screenshotUrl ||
+      draft.screenshotFile ||
+      draft.screenshotPath ||
+      draft.systemOverridden ||
+      draft.status !== "Installed",
+  );
+}
+
 export function AddModDialog({
   vehicleId,
   onClose,
@@ -61,6 +77,33 @@ export function AddModDialog({
 
   const [error, setError] =
     useState<string | null>(null);
+
+  function closeWithoutSaving() {
+    if (
+      drafts.some(hasDraftContent) &&
+      !window.confirm(
+        "Discard these unsaved modifications and return to the Build?",
+      )
+    ) {
+      return;
+    }
+
+    onClose();
+  }
+
+  function openScreenshotImport() {
+    if (
+      drafts.some(hasDraftContent) &&
+      !window.confirm(
+        "Starting a new batch or reading screenshots can replace your unsaved modifications. Continue?",
+      )
+    ) {
+      return;
+    }
+
+    setError(null);
+    setStep("start");
+  }
 
   useEffect(() => {
     const previousBodyOverflow = document.body.style.overflow;
@@ -124,19 +167,26 @@ export function AddModDialog({
     );
   }
 
-  function goPrevious() {
+  function goNext() {
     setError(null);
 
-    if (activeIndex === 0) {
-      setStep("start");
+    const activeDraft = drafts[activeIndex];
+
+    if (!activeDraft?.partName.trim()) {
+      setError("Enter a modification name before continuing.");
       return;
     }
 
-    setActiveIndex((current) => current - 1);
-  }
+    const price = Number(activeDraft.price);
 
-  function goNext() {
-    setError(null);
+    if (
+      !activeDraft.price.trim() ||
+      !Number.isFinite(price) ||
+      price < 0
+    ) {
+      setError("Enter a valid price before continuing.");
+      return;
+    }
 
     if (activeIndex === drafts.length - 1) {
       setStep("review");
@@ -279,7 +329,7 @@ export function AddModDialog({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeWithoutSaving}
             disabled={isSaving}
             aria-label="Close Add Modification"
             className="add-mod__close"
@@ -304,6 +354,14 @@ export function AddModDialog({
               quantity={quantity}
               onQuantityChange={setQuantity}
               onStart={startQuickAdd}
+              onReturnToEntry={
+                drafts.length > 0
+                  ? () => {
+                      setError(null);
+                      setStep("entry");
+                    }
+                  : undefined
+              }
               onScreenshotDrafts={
                 startScreenshotDrafts
               }
@@ -317,7 +375,7 @@ export function AddModDialog({
               {error && (
                 <div className="unified-add__extraction-warning">
                   <p className="technical-label text-accent">
-                    Screenshot Review
+                    Draft Review
                   </p>
 
                   <p>{error}</p>
@@ -335,10 +393,9 @@ export function AddModDialog({
 
               <UnifiedAddEntry
                 draft={drafts[activeIndex]}
-                index={activeIndex}
-                total={drafts.length}
                 onChange={updateActiveDraft}
-                onPrevious={goPrevious}
+                onOpenScreenshots={openScreenshotImport}
+                onBackToGarage={closeWithoutSaving}
                 onNext={goNext}
               />
             </>

@@ -8,6 +8,7 @@ interface UnifiedAddStartProps {
   quantity: number;
   onQuantityChange: (quantity: number) => void;
   onStart: () => void;
+  onReturnToEntry?: () => void;
   onScreenshotDrafts: (
     drafts: UnifiedModDraft[],
     warnings: string[],
@@ -28,6 +29,7 @@ export function UnifiedAddStart({
   quantity,
   onQuantityChange,
   onStart,
+  onReturnToEntry,
   onScreenshotDrafts,
 }: UnifiedAddStartProps) {
   function setQuantity(next: number) {
@@ -54,6 +56,16 @@ export function UnifiedAddStart({
 
   return (
     <div className="unified-add">
+      {onReturnToEntry && (
+        <button
+          type="button"
+          className="unified-add__return"
+          onClick={onReturnToEntry}
+        >
+          ← Back to Modification
+        </button>
+      )}
+
       <section className="unified-add__quick-card">
         <p className="technical-label text-accent">
           Quick Add
