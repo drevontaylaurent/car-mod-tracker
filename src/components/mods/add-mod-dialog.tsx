@@ -10,6 +10,7 @@ import { UnifiedAddCarousel } from "@/components/mods/unified-add-carousel";
 import { UnifiedAddStart } from "@/components/mods/unified-add-start";
 import { UnifiedAddEntry } from "@/components/mods/unified-add-entry";
 import { UnifiedAddReview } from "@/components/mods/unified-add-review";
+import type { UnifiedAddScreenshotImportHandle } from "@/components/mods/unified-add-screenshot-import";
 import type { UnifiedModDraft } from "@/types/unified-add";
 
 interface AddModDialogProps {
@@ -60,6 +61,8 @@ export function AddModDialog({
 }: AddModDialogProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
+  const screenshotImportRef =
+    useRef<UnifiedAddScreenshotImportHandle>(null);
 
   const [step, setStep] =
     useState<UnifiedStep>("start");
@@ -177,6 +180,34 @@ export function AddModDialog({
           ? nextDraft
           : draft,
       ),
+    );
+  }
+
+  function openDraftPhotoPicker(draftId: string) {
+    const screenshotImport = screenshotImportRef.current;
+    if (!screenshotImport) {
+      setError("The photo picker is unavailable. Please try again.");
+      return;
+    }
+
+    setError(null);
+    screenshotImport.openPhotoPicker(
+      (file, photoUrl) => {
+        setDrafts((current) =>
+          current.map((draft) =>
+            draft.id === draftId
+              ? {
+                  ...draft,
+                  screenshotUrl: photoUrl,
+                  screenshotFile: file,
+                  screenshotPath: undefined,
+                }
+              : draft,
+          ),
+        );
+        setError(null);
+      },
+      setError,
     );
   }
 
@@ -387,36 +418,32 @@ export function AddModDialog({
           </button>
         </header>
 
-        {step === "start" && (
-          <>
-            {error && (
-              <p
-                role="alert"
-                className="state-message"
-                data-tone="error"
-              >
-                {error}
-              </p>
-            )}
-
-            <UnifiedAddStart
-              quantity={quantity}
-              onQuantityChange={setQuantity}
-              onStart={startQuickAdd}
-              onReturnToEntry={
-                drafts.length > 0
-                  ? () => {
-                      setError(null);
-                      setStep("entry");
-                    }
-                  : undefined
-              }
-              onScreenshotDrafts={
-                startScreenshotDrafts
-              }
-            />
-          </>
+        {step === "start" && error && (
+          <p
+            role="alert"
+            className="state-message"
+            data-tone="error"
+          >
+            {error}
+          </p>
         )}
+
+        <UnifiedAddStart
+          hidden={step !== "start"}
+          quantity={quantity}
+          onQuantityChange={setQuantity}
+          onStart={startQuickAdd}
+          screenshotImportRef={screenshotImportRef}
+          onReturnToEntry={
+            drafts.length > 0
+              ? () => {
+                  setError(null);
+                  setStep("entry");
+                }
+              : undefined
+          }
+          onScreenshotDrafts={startScreenshotDrafts}
+        />
 
         {step === "entry" &&
           drafts[activeIndex] && (
@@ -434,6 +461,8 @@ export function AddModDialog({
                 drafts={drafts}
                 activeIndex={activeIndex}
                 onRemove={removeDraft}
+                onChangeDraft={updateActiveDraft}
+                onOpenPhotoPicker={openDraftPhotoPicker}
                 onSelect={(index) => {
                   setActiveIndex(index);
                   setError(null);

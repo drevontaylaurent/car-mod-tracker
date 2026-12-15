@@ -14,6 +14,8 @@ interface UnifiedAddCarouselProps {
   drafts: UnifiedModDraft[];
   activeIndex: number;
   onRemove: (index: number) => void;
+  onChangeDraft: (draft: UnifiedModDraft) => void;
+  onOpenPhotoPicker: (draftId: string) => void;
   onSelect: (index: number) => void;
 }
 
@@ -21,6 +23,8 @@ export function UnifiedAddCarousel({
   drafts,
   activeIndex,
   onRemove,
+  onChangeDraft,
+  onOpenPhotoPicker,
   onSelect,
 }: UnifiedAddCarouselProps) {
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
@@ -109,6 +113,8 @@ export function UnifiedAddCarousel({
             total={drafts.length}
             activeIndex={activeIndex}
             onSelect={onSelect}
+            onChangeDraft={onChangeDraft}
+            onOpenPhotoPicker={() => onOpenPhotoPicker(draft.id)}
             onRemove={() => setPendingRemovalIndex(index)}
           />
         ))}

@@ -1,7 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { createWorker } from "tesseract.js";
+
+export interface UnifiedAddScreenshotImportHandle {
+  openPhotoPicker: (
+    onPhotoSelected: (file: File, photoUrl: string) => void,
+    onError: (message: string) => void,
+  ) => void;
+}
 
 interface ScreenshotResult {
   id: string;
@@ -15,22 +28,68 @@ interface UnifiedAddScreenshotImportProps {
   onExtracted: (results: ScreenshotResult[]) => void;
 }
 
-export function UnifiedAddScreenshotImport({
-  onExtracted,
-}: UnifiedAddScreenshotImportProps) {
+interface PhotoSelectionRequest {
+  onPhotoSelected: (file: File, photoUrl: string) => void;
+  onError: (message: string) => void;
+}
+
+export const UnifiedAddScreenshotImport = forwardRef<
+  UnifiedAddScreenshotImportHandle,
+  UnifiedAddScreenshotImportProps
+>(function UnifiedAddScreenshotImport({ onExtracted }, ref) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const photoSelectionRequestRef =
+    useRef<PhotoSelectionRequest | null>(null);
 
   const [files, setFiles] = useState<File[]>([]);
   const [isReading, setIsReading] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const openPhotoPicker = useCallback(
+    (
+      onPhotoSelected: PhotoSelectionRequest["onPhotoSelected"],
+      onError: PhotoSelectionRequest["onError"],
+    ) => {
+      const input = inputRef.current;
+      if (!input) {
+        onError("The photo picker is unavailable. Please try again.");
+        return;
+      }
+
+      photoSelectionRequestRef.current = {
+        onPhotoSelected,
+        onError,
+      };
+      setError(null);
+      input.multiple = false;
+      input.value = "";
+      input.click();
+    },
+    [],
+  );
+
+  useImperativeHandle(ref, () => ({ openPhotoPicker }), [openPhotoPicker]);
+
   function chooseFiles() {
-    inputRef.current?.click();
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+
+    photoSelectionRequestRef.current = null;
+    input.multiple = true;
+    input.value = "";
+    input.click();
   }
 
   function handleFiles(fileList: FileList | null) {
+    const photoSelectionRequest = photoSelectionRequestRef.current;
     if (!fileList) {
+      photoSelectionRequestRef.current = null;
+      if (inputRef.current) {
+        inputRef.current.multiple = true;
+      }
       return;
     }
 
@@ -40,6 +99,33 @@ export function UnifiedAddScreenshotImport({
       file.size <= 4 * 1024 * 1024,
     );
 
+    if (photoSelectionRequest) {
+      photoSelectionRequestRef.current = null;
+      if (inputRef.current) {
+        inputRef.current.multiple = true;
+      }
+
+      if (fileList.length === 0) {
+        return;
+      }
+
+      if (selected.length === 0) {
+        const message =
+          "Choose a non-empty JPEG, PNG, WebP, or AVIF image up to 4 MB.";
+        setError(message);
+        photoSelectionRequest.onError(message);
+        return;
+      }
+
+      const photoFile = selected[0];
+      setError(null);
+      photoSelectionRequest.onPhotoSelected(
+        photoFile,
+        URL.createObjectURL(photoFile),
+      );
+      return;
+    }
+
     if (selected.length === 0) {
       setError("Choose a non-empty JPEG, PNG, WebP, or AVIF image up to 4 MB.");
       setFiles([]);
@@ -48,6 +134,13 @@ export function UnifiedAddScreenshotImport({
 
     setFiles(selected);
     setError(null);
+  }
+
+  function cancelPhotoPicker() {
+    photoSelectionRequestRef.current = null;
+    if (inputRef.current) {
+      inputRef.current.multiple = true;
+    }
   }
 
   async function readScreenshots() {
@@ -119,6 +212,7 @@ export function UnifiedAddScreenshotImport({
         multiple
         hidden
         onChange={(event) => handleFiles(event.target.files)}
+        onCancel={cancelPhotoPicker}
       />
 
       <button
@@ -196,4 +290,4 @@ export function UnifiedAddScreenshotImport({
       )}
     </div>
   );
-}
+});

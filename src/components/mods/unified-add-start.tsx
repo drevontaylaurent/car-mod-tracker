@@ -1,13 +1,17 @@
 "use client";
 
 import { UnifiedAddScreenshotImport } from "@/components/mods/unified-add-screenshot-import";
+import type { Ref } from "react";
+import type { UnifiedAddScreenshotImportHandle } from "@/components/mods/unified-add-screenshot-import";
 import { parseScreenshotMods } from "@/lib/screenshot-mod-parser";
 import type { UnifiedModDraft } from "@/types/unified-add";
 
 interface UnifiedAddStartProps {
+  hidden: boolean;
   quantity: number;
   onQuantityChange: (quantity: number) => void;
   onStart: () => void;
+  screenshotImportRef: Ref<UnifiedAddScreenshotImportHandle>;
   onReturnToEntry?: () => void;
   onScreenshotDrafts: (
     drafts: UnifiedModDraft[],
@@ -26,9 +30,11 @@ interface ScreenshotResult {
 const QUICK_COUNTS = [1, 3, 5, 10] as const;
 
 export function UnifiedAddStart({
+  hidden,
   quantity,
   onQuantityChange,
   onStart,
+  screenshotImportRef,
   onReturnToEntry,
   onScreenshotDrafts,
 }: UnifiedAddStartProps) {
@@ -55,7 +61,7 @@ export function UnifiedAddStart({
   }
 
   return (
-    <div className="unified-add">
+    <div className="unified-add" hidden={hidden}>
       {onReturnToEntry && (
         <button
           type="button"
@@ -146,6 +152,7 @@ export function UnifiedAddStart({
 
       <section className="unified-add__import">
         <UnifiedAddScreenshotImport
+          ref={screenshotImportRef}
           onExtracted={handleExtracted}
         />
 
