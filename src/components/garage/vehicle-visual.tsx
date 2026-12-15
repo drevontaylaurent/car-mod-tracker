@@ -8,12 +8,14 @@ interface VehicleVisualProps {
   vehicleName: string;
   photoUrl: string | null;
   variant?: "garage" | "build";
+  preload?: boolean;
 }
 
 export function VehicleVisual({
   vehicleName,
   photoUrl,
   variant = "garage",
+  preload = false,
 }: VehicleVisualProps) {
   const [loadedPhotoUrl, setLoadedPhotoUrl] = useState<string | null>(null);
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
@@ -64,7 +66,8 @@ export function VehicleVisual({
             ? "(min-width: 1024px) 55vw, 100vw"
             : "(min-width: 1024px) 68vw, 100vw"
         }
-        loading={variant === "build" ? "eager" : "lazy"}
+        preload={preload}
+        loading={preload ? undefined : variant === "build" ? "eager" : "lazy"}
         className="vehicle-visual__photo"
         onLoad={() => setLoadedPhotoUrl(photoUrl)}
         onError={() => setFailedPhotoUrl(photoUrl)}

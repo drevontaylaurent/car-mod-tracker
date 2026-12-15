@@ -84,6 +84,7 @@ export function GarageDashboard({
             <VehicleVisual
               vehicleName={selectedVehicleName}
               photoUrl={selectedVehicle.photoUrl}
+              preload
             />
           </div>
         </div>
