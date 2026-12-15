@@ -1312,22 +1312,30 @@
   .add-mod__backdrop {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 120;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
-    background: rgb(0 0 0 / 78%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(1rem + env(safe-area-inset-top)) 1rem
+      calc(1rem + env(safe-area-inset-bottom));
+    background: rgb(0 0 0 / 88%);
+    backdrop-filter: blur(10px);
   }
 
   .add-mod__sheet {
     width: 100%;
     min-width: 0;
     max-width: 40rem;
-    max-height: 94dvh;
+    max-height: calc(
+      100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--border-strong);
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: 1.5rem;
     background: var(--surface-primary);
     padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
   }
@@ -1430,13 +1438,275 @@
 }
 
 .unified-add__header {
-  padding-bottom: 1rem;
+  position: relative;
+  display: block;
+  border-bottom: 0;
+  padding: 0 3.25rem 0.25rem;
+  text-align: center;
+}
+
+.unified-add__heading .technical-label {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+}
+
+.unified-add__header .add-mod__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-basis: 2.5rem;
+  border-radius: 50%;
 }
 
 .unified-add__title {
-  font-size: 1.35rem;
+  margin-top: 0.35rem;
+  font-size: 1.375rem;
   font-weight: 750;
   line-height: 1.15;
+}
+
+.unified-carousel {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1rem;
+}
+
+.unified-carousel__stage {
+  position: relative;
+  width: 100%;
+  height: 13.75rem;
+  overflow: hidden;
+  perspective: 900px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.unified-carousel__stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.unified-carousel__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86%, 21.5rem);
+  height: 13.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  background: var(--surface-primary);
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 65%);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease,
+    filter 320ms ease;
+  will-change: transform, opacity;
+}
+
+.unified-carousel__card[data-active="false"] {
+  filter: brightness(0.62);
+}
+
+.unified-carousel__card-inner {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.unified-carousel__media {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 75% 30%, rgb(201 243 65 / 7%), transparent 48%),
+    var(--surface-inset);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.unified-carousel__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.unified-carousel__identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem 0.45rem;
+}
+
+.unified-carousel__identity h3 {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unified-carousel__identity strong {
+  flex: none;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.unified-carousel__details {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem 0.75rem;
+}
+
+.unified-carousel__category,
+.unified-carousel__status {
+  flex: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.55rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.unified-carousel__category {
+  color: var(--text-secondary);
+}
+
+.unified-carousel__brand {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unified-carousel__status {
+  background: var(--surface-inset);
+  color: var(--text-secondary);
+}
+
+.unified-carousel__status[data-status="Installed"] {
+  border-color: color-mix(in srgb, var(--status-success) 35%, transparent);
+  color: var(--status-success);
+}
+
+.unified-carousel__status[data-status="Ordered"] {
+  border-color: color-mix(in srgb, var(--status-warning) 35%, transparent);
+  color: var(--status-warning);
+}
+
+.unified-carousel__remove {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  z-index: 40;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--status-danger) 35%, transparent);
+  border-radius: 50%;
+  background: var(--surface-primary);
+  color: var(--status-danger);
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 55%);
+  opacity: 1;
+}
+
+.unified-carousel__remove:disabled {
+  cursor: not-allowed;
+}
+
+.unified-carousel__remove svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.unified-carousel__navigation {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.unified-carousel__arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.unified-carousel__arrow:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.unified-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.unified-carousel__dot {
+  display: grid;
+  width: 1.5rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.unified-carousel__dot span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.unified-carousel__dot[data-active="true"] span {
+  width: 1.2rem;
+  background: var(--accent);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.unified-carousel__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
 }
 
 .unified-add {

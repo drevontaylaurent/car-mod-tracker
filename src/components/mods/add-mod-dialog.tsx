@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createModsBatch,
   uploadModScreenshot,
 } from "@/actions/mods";
+import { UnifiedAddCarousel } from "@/components/mods/unified-add-carousel";
 import { UnifiedAddStart } from "@/components/mods/unified-add-start";
 import { UnifiedAddEntry } from "@/components/mods/unified-add-entry";
 import { UnifiedAddReview } from "@/components/mods/unified-add-review";
@@ -33,11 +34,16 @@ function createDraft(): UnifiedModDraft {
   };
 }
 
+function getInitialActiveIndex(draftCount: number): number {
+  return draftCount >= 3 ? Math.floor(draftCount / 2) : 0;
+}
+
 export function AddModDialog({
   vehicleId,
   onClose,
 }: AddModDialogProps) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLElement>(null);
 
   const [step, setStep] =
     useState<UnifiedStep>("start");
@@ -56,15 +62,28 @@ export function AddModDialog({
   const [error, setError] =
     useState<string | null>(null);
 
-  function startQuickAdd() {
-    setDrafts(
-      Array.from(
-        { length: quantity },
-        () => createDraft(),
-      ),
-    );
+  useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    dialogRef.current
+      ?.querySelector<HTMLButtonElement>(".add-mod__close")
+      ?.focus();
 
-    setActiveIndex(0);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
+    };
+  }, []);
+
+  function startQuickAdd() {
+    const newDrafts = Array.from(
+      { length: quantity },
+      () => createDraft(),
+    );
+    setDrafts(newDrafts);
+    setActiveIndex(getInitialActiveIndex(newDrafts.length));
     setError(null);
     setStep("entry");
   }
@@ -82,7 +101,7 @@ export function AddModDialog({
     }
 
     setDrafts(screenshotDrafts);
-    setActiveIndex(0);
+    setActiveIndex(getInitialActiveIndex(screenshotDrafts.length));
 
     setError(
       warnings.length > 0
@@ -234,16 +253,10 @@ export function AddModDialog({
     }
   }
 
-  const eyebrow =
-    step === "start"
-      ? "Unified Add Flow • Step 1 of 3"
-      : step === "entry"
-        ? "Unified Add Flow • Step 2 of 3"
-        : "Unified Add Flow • Step 3 of 3";
-
   return (
     <div className="add-mod__backdrop">
       <section
+        ref={dialogRef}
         id="add-mod-dialog"
         role="dialog"
         aria-modal="true"
@@ -251,16 +264,16 @@ export function AddModDialog({
         className="add-mod__sheet unified-add__sheet"
       >
         <header className="add-mod__header unified-add__header">
-          <div>
+          <div className="unified-add__heading">
             <p className="technical-label text-accent">
-              {eyebrow}
+              BUILD / INVENTORY
             </p>
 
             <h2
               id="add-mod-heading"
               className="add-mod__title unified-add__title"
             >
-              Add Modification to Build
+              Add Mod
             </h2>
           </div>
 
@@ -310,6 +323,15 @@ export function AddModDialog({
                   <p>{error}</p>
                 </div>
               )}
+
+              <UnifiedAddCarousel
+                drafts={drafts}
+                activeIndex={activeIndex}
+                onSelect={(index) => {
+                  setActiveIndex(index);
+                  setError(null);
+                }}
+              />
 
               <UnifiedAddEntry
                 draft={drafts[activeIndex]}
