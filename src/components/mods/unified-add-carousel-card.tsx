@@ -239,7 +239,7 @@ export function UnifiedAddCarouselCard({
 
               <button
                 type="button"
-                onClick={closePhotoActions}
+                onClick={() => closePhotoActions()}
               >
                 Cancel
               </button>

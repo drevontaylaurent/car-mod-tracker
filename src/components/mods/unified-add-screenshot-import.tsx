@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -107,6 +108,22 @@ export const UnifiedAddScreenshotImport = forwardRef<
     [openPhotoPicker, openScreenshotPicker],
   );
 
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+
+    const handleCancel = () => {
+      photoSelectionRequestRef.current = null;
+      screenshotSelectionErrorRef.current = null;
+      input.multiple = true;
+    };
+
+    input.addEventListener("cancel", handleCancel);
+    return () => input.removeEventListener("cancel", handleCancel);
+  }, []);
+
   async function handleFiles(fileList: FileList | null) {
     const photoSelectionRequest = photoSelectionRequestRef.current;
     if (!fileList) {
@@ -191,14 +208,6 @@ export const UnifiedAddScreenshotImport = forwardRef<
     onError("Choose a screenshot from the Screenshot button.");
   }
 
-  function cancelPhotoPicker() {
-    photoSelectionRequestRef.current = null;
-    screenshotSelectionErrorRef.current = null;
-    if (inputRef.current) {
-      inputRef.current.multiple = true;
-    }
-  }
-
   async function readScreenshots(
     files: File[],
     onSelectionError: (message: string) => void,
@@ -277,7 +286,6 @@ export const UnifiedAddScreenshotImport = forwardRef<
           onChange={(event) => {
             void handleFiles(event.currentTarget.files);
           }}
-          onCancel={cancelPhotoPicker}
         />
       </div>
 
