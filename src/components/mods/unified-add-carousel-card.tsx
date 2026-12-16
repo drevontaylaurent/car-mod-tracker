@@ -136,22 +136,12 @@ export function UnifiedAddCarouselCard({
     onOpenPhotoPicker();
   }
 
-  const mediaContent = draft.screenshotUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={draft.screenshotUrl}
-      alt={`Screenshot for ${draft.partName || "this modification"}`}
-      draggable={false}
-    />
-  ) : (
+  const mediaContent = (
     <div
       className="unified-carousel__fallback"
       data-category={categoryGroup?.id}
     >
-      <ModVisualTile
-        partName={draft.partName}
-        category={draft.system}
-      />
+      <ModVisualTile category={draft.system} />
     </div>
   );
 
@@ -253,6 +243,9 @@ export function UnifiedAddCarouselCard({
         </div>
 
         <div className="unified-carousel__details">
+          <span className="unified-carousel__brand">
+            {draft.brand.trim() || "Brand not entered"}
+          </span>
           {isActive ? (
             <button
               type="button"
@@ -290,9 +283,6 @@ export function UnifiedAddCarouselCard({
               {categoryLabel}
             </span>
           )}
-          <span className="unified-carousel__brand">
-            {draft.brand.trim() || "Brand not entered"}
-          </span>
           {isActive ? (
             <button
               type="button"
