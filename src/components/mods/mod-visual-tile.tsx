@@ -6,7 +6,7 @@ interface ModVisualTileProps {
 }
 
 export function ModVisualTile({ category, partName }: ModVisualTileProps) {
-  const visual = getModVisual(category);
+  const visual = getModVisual(partName ?? "", category);
 
   return (
     <div
@@ -14,11 +14,15 @@ export function ModVisualTile({ category, partName }: ModVisualTileProps) {
       data-visual={visual.key}
       data-fallback="true"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={visual.assetPath}
-        alt={partName ? `${partName} category fallback` : ""}
-      />
+      {visual.assetPath && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={visual.assetPath}
+            alt={partName ? `${partName} category fallback` : ""}
+          />
+        </>
+      )}
     </div>
   );
 }
