@@ -141,7 +141,7 @@ export function UnifiedAddCarouselCard({
       className="unified-carousel__fallback"
       data-category={categoryGroup?.id}
     >
-      <ModVisualTile category={draft.system} />
+      <ModVisualTile category={draft.system} partName={draft.partName} />
     </div>
   );
 
