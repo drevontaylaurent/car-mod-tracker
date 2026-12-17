@@ -4,12 +4,15 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMod, updateMod } from "@/actions/mods";
 import { SheetDialog } from "@/components/ui/sheet-dialog";
+import { ModVisualTile } from "@/components/mods/mod-visual-tile";
 import { MOD_CATEGORY_GROUPS } from "@/lib/mod-categories";
 import { PURCHASE_URL_MAX_LENGTH } from "@/lib/purchase-url";
 import {
+  MOD_CATEGORIES,
   MOD_STATUSES,
   SELECTABLE_MOD_CATEGORIES,
   type Mod,
+  type ModCategory,
 } from "@/types/database";
 
 interface EditModSheetProps {
@@ -21,6 +24,7 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(updateMod, undefined);
   const [status, setStatus] = useState(mod.status);
+  const [category, setCategory] = useState<ModCategory>(mod.category);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -60,6 +64,12 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
     <SheetDialog eyebrow="Mod Inventory" title="Edit Modification" onClose={onClose}>
       <form action={formAction} className="add-mod__form edit-sheet__form">
         <input type="hidden" name="modId" value={mod.id} />
+        <div className="edit-sheet__preview">
+          <ModVisualTile
+            category={category}
+          />
+          <span className="technical-label">Image preview</span>
+        </div>
         <label className="field-label add-mod__label add-mod__wide">
           Part name *
           <input
@@ -94,7 +104,19 @@ export function EditModSheet({ mod, onClose }: EditModSheetProps) {
         </label>
         <label className="field-label add-mod__label">
           System
-          <select name="category" defaultValue={mod.category} className="field-control mt-2">
+          <select
+            name="category"
+            value={category}
+            onChange={(event) => {
+              const nextCategory = MOD_CATEGORIES.find(
+                (value) => value === event.currentTarget.value,
+              );
+              if (nextCategory) {
+                setCategory(nextCategory);
+              }
+            }}
+            className="field-control mt-2"
+          >
             {isLegacyCategory && <option value={mod.category}>{mod.category}</option>}
             {MOD_CATEGORY_GROUPS.map((group) => (
               <option key={group.id} value={group.selectValue}>

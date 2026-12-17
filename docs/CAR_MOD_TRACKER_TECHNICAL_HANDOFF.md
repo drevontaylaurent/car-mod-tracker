@@ -108,7 +108,7 @@ The service-role key is read only in a module marked `server-only`. The public a
 │   ├── types/               Shared database/domain/view-model/action types
 │   └── proxy.ts             Session-aware request routing
 ├── public/
-│   └── mod-visuals/         Static part-category illustration assets
+│   └── mod-visuals/         Four static modification category fallback images
 ├── supabase/
 │   └── migrations/          SQL schema, RLS, Storage policies, RPC functions
 ├── .github/
@@ -126,7 +126,7 @@ The service-role key is read only in a module marked `server-only`. The public a
 | [`src/components`](../src/components) | Feature folders: `auth`, `garage`, `mods`, `diagnostics`, `timeline`, `profile`, `ui`, `layout`. | Focused view components, client interaction state, event handlers, accessible forms/dialogs. | Direct database queries or privileged secrets. Components receive props and call server actions. |
 | [`src/lib`](../src/lib) | `supabase/*`, `nhtsa.ts`, `vehicle-media.ts`, `image-compression.ts`, `vin-barcode.ts`, calculations, category mapping, URL normalization, OCR parsing. | Reusable integrations and pure transformations. | Route composition or large UI. Actions/components import these helpers. |
 | [`src/types`](../src/types) | `database.ts`, `actions.ts`, `diagnostics.ts`, `build-timeline.ts`, `vehicle-media.ts`, `nhtsa.ts`, `sharing.ts`, `unified-add.ts`, `auth.ts`, `garage.ts`. | Shared interfaces and literal unions. | Runtime validation: types disappear at runtime, so actions still validate untrusted input. |
-| [`public`](../public) | `mod-visuals/*.webp` and default Next starter SVGs. | Static assets that are safe to serve publicly. | User-uploaded vehicle photos; those are private Storage objects. |
+| [`public`](../public) | Four `mod-visuals/fallback-*.webp` category images and default Next starter SVGs. | Static assets that are safe to serve publicly. | User-uploaded vehicle photos; those are private Storage objects. |
 | [`supabase/migrations`](../supabase/migrations) | Fourteen SQL migrations, including tables, constraints, RLS, Storage, RPCs. | Schema evolution and database-side integrity/security. | Application UI or environment secrets. How these files are applied is **UNVERIFIED**. |
 | [`src/lib/*.test.ts`](../src/lib/purchase-url.test.ts) | Three small Node tests for purchase URLs, VIN barcode normalization, and password recovery URL-state parsing. | Deterministic unit tests. | Browser E2E tests; none/configuration not found. |
 | [`.github`](../.github) | Copilot instructions and two images. | Repository guidance and assets. | No Actions workflow was found locally. |

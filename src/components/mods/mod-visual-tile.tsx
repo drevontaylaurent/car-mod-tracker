@@ -6,7 +6,7 @@ interface ModVisualTileProps {
 }
 
 export function ModVisualTile({ category, partName }: ModVisualTileProps) {
-  const visual = getModVisual(partName ?? "", category);
+  const visual = getModVisual(category);
 
   return (
     <div

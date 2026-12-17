@@ -61,7 +61,9 @@ export function ModCard({ mod }: ModCardProps) {
         }
       }}
     >
-      <ModVisualTile partName={mod.part_name} category={mod.category} />
+      <ModVisualTile
+        category={mod.category}
+      />
       <div className="open-build__part-content">
         <h3 className="open-build__part-name" title={mod.part_name}>
           {mod.part_name}
